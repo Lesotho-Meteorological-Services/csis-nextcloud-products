@@ -39,6 +39,8 @@ const menuSubmenuConfigs = {
 	},
 }
 let productSubmenuObserver = null
+let fileTypeIconObserver = null
+let fileTypeIconAnimationFrame = null
 let activeSubmenuState = null
 let submenuHideTimeout = null
 const WEATHER_MENU_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" aria-hidden="true">
@@ -50,6 +52,124 @@ const AGROMET_MENU_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 const CLIMATE_MENU_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 30" aria-hidden="true">
 	<image href="${generateFilePath('csis_products', 'img', 'new-climate-product.svg')}" x="0" y="0" width="30" height="30" preserveAspectRatio="xMidYMid meet" />
 </svg>`
+const FILE_TYPE_ICONS = {
+	doc: {
+		src: generateFilePath('csis_products', 'img', 'file-word.svg'),
+		label: 'Microsoft Word document',
+	},
+	docx: {
+		src: generateFilePath('csis_products', 'img', 'file-word.svg'),
+		label: 'Microsoft Word document',
+	},
+	pdf: {
+		src: generateFilePath('csis_products', 'img', 'file-pdf.svg'),
+		label: 'PDF document',
+	},
+	ppt: {
+		src: generateFilePath('csis_products', 'img', 'file-powerpoint.svg'),
+		label: 'Microsoft PowerPoint presentation',
+	},
+	pptx: {
+		src: generateFilePath('csis_products', 'img', 'file-powerpoint.svg'),
+		label: 'Microsoft PowerPoint presentation',
+	},
+	xls: {
+		src: generateFilePath('csis_products', 'img', 'file-excel.svg'),
+		label: 'Microsoft Excel spreadsheet',
+	},
+	xlsx: {
+		src: generateFilePath('csis_products', 'img', 'file-excel.svg'),
+		label: 'Microsoft Excel spreadsheet',
+	},
+}
+
+function getFileExtension(fileName) {
+	const lastDot = fileName.lastIndexOf('.')
+	if (lastDot < 1 || lastDot === fileName.length - 1) {
+		return ''
+	}
+
+	return fileName.slice(lastDot + 1).toLowerCase()
+}
+
+function clearFileTypeIcon(iconContainer) {
+	iconContainer.querySelector(':scope > .csis-products-file-icon__image')?.remove()
+	iconContainer.classList.remove('csis-products-file-icon')
+	delete iconContainer.dataset.csisProductsFileIcon
+	delete iconContainer.dataset.csisProductsFileType
+}
+
+function decorateFileTypeIcon(row) {
+	const fileName = row.getAttribute('data-cy-files-list-row-name') || ''
+	const extension = getFileExtension(fileName)
+	const config = FILE_TYPE_ICONS[extension]
+	const iconContainer = row.querySelector('.files-list__row-icon')
+
+	if (!(iconContainer instanceof HTMLElement)) {
+		return
+	}
+
+	const existingIcon = iconContainer.querySelector(':scope > .csis-products-file-icon__image')
+	if (!config) {
+		if (existingIcon || iconContainer.classList.contains('csis-products-file-icon')) {
+			clearFileTypeIcon(iconContainer)
+		}
+		return
+	}
+
+	if (iconContainer.dataset.csisProductsFileIcon === extension && existingIcon instanceof HTMLImageElement) {
+		return
+	}
+
+	clearFileTypeIcon(iconContainer)
+
+	const icon = document.createElement('img')
+	icon.className = 'csis-products-file-icon__image'
+	icon.src = config.src
+	icon.alt = ''
+	icon.setAttribute('aria-hidden', 'true')
+	icon.draggable = false
+
+	iconContainer.classList.add('csis-products-file-icon')
+	iconContainer.dataset.csisProductsFileIcon = extension
+	iconContainer.dataset.csisProductsFileType = t('csis_products', config.label)
+	iconContainer.appendChild(icon)
+}
+
+function decorateFileTypeIcons() {
+	for (const row of document.querySelectorAll('tr[data-cy-files-list-row-name]')) {
+		decorateFileTypeIcon(row)
+	}
+}
+
+function scheduleFileTypeIconDecoration() {
+	if (fileTypeIconAnimationFrame !== null) {
+		return
+	}
+
+	fileTypeIconAnimationFrame = window.requestAnimationFrame(() => {
+		fileTypeIconAnimationFrame = null
+		decorateFileTypeIcons()
+	})
+}
+
+function ensureFileTypeIconObserver() {
+	if (fileTypeIconObserver !== null) {
+		return
+	}
+
+	fileTypeIconObserver = new MutationObserver(() => {
+		scheduleFileTypeIconDecoration()
+	})
+	fileTypeIconObserver.observe(document.body, {
+		attributes: true,
+		attributeFilter: ['data-cy-files-list-row-name'],
+		childList: true,
+		subtree: true,
+	})
+
+	scheduleFileTypeIconDecoration()
+}
 
 async function createForecast(dir, type) {
 	const { data } = await axios.post(generateUrl('/apps/csis_products/new'), { dir, type })
@@ -455,6 +575,7 @@ function registerEntries() {
 
 // Register multiple times to survive Files init ordering in NC33.
 ensureProductSubmenuObserver()
+ensureFileTypeIconObserver()
 registerEntries()
 setTimeout(registerEntries, 250)
 setTimeout(registerEntries, 1500)

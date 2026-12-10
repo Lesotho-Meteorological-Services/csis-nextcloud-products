@@ -385,7 +385,7 @@ class StructuredProductRegistry {
 			'two_day' => [
 				'type' => 'two_day',
 				'category' => 'weather',
-				'label' => 'Two Day Forecast',
+				'label' => 'Two Day Weather Forecast',
 				'subtitle' => 'Complete the required fields to generate the two day weather forecast.',
 				'modalWidth' => 720,
 				'template' => '722A_Two Day Forecast.docx',
