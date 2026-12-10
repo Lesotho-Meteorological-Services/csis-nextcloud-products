@@ -52,11 +52,14 @@ const PRODUCT_ACTION_LABELS = {
 	agromet: 'Generate bulletin',
 	climate: 'Generate report',
 }
+
+const WEEKDAY_NAMES = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
 const PRODUCT_SUBTITLES = {
 	morning: 'Create the morning forecast and expected maximum temperatures.',
 	two_day: 'Create the bilingual mid-day weather update and station temperatures.',
 	four_day: 'Create a four day outlook with four consecutive daily weather and wind entries.',
-	weekly: 'Create the weekly outlook with one structured entry per day.',
+	weekly: 'Create the weekly outlook with one entry for each day, Friday to Thursday.',
 	agromet_dekadal: 'Create a dekadal agrometeorological bulletin.',
 	climate_seasonal: 'Create a seasonal climate outlook for the selected forecast period.',
 	climate_ncof_report: 'Create an initial National Climate Outlook Forum report.',
@@ -757,6 +760,14 @@ function validateField(field, value) {
 
 	if (normalized !== '' && field.type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
 		return `${field.label} must be a valid date.`
+	}
+
+	if (normalized !== '' && field.type === 'date' && field.weekday) {
+		// ISO weekday (1 = Monday … 7 = Sunday), matching the server definition.
+		const isoWeekday = new Date(`${normalized}T00:00:00`).getDay() || 7
+		if (isoWeekday !== Number(field.weekday)) {
+			return `${field.label} must be a ${WEEKDAY_NAMES[Number(field.weekday)] || 'valid day'}.`
+		}
 	}
 
 	if (
@@ -1777,7 +1788,7 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 							startName: 'weekly_period_start',
 							endName: 'weekly_period_end',
 							durationDays: 7,
-							preserveEntryContent: false,
+							preserveEntryContent: true,
 						}
 					: null
 

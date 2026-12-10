@@ -5,6 +5,22 @@ declare(strict_types=1);
 namespace OCA\CSISProducts\Service;
 
 class StructuredProductRegistry {
+	/** Number of days in the weekly outlook (Friday to Thursday). */
+	private const WEEKLY_DAYS = 7;
+
+	/** ISO-8601 weekday the weekly outlook starts on (5 = Friday). */
+	private const WEEKLY_START_WEEKDAY = 5;
+
+	private const WEEKDAY_NAMES = [
+		1 => 'Monday',
+		2 => 'Tuesday',
+		3 => 'Wednesday',
+		4 => 'Thursday',
+		5 => 'Friday',
+		6 => 'Saturday',
+		7 => 'Sunday',
+	];
+
 	private const CLIMATE_DRIVER_OPTIONS = [
 		'Tropical Cyclones',
 		'ENSO',
@@ -130,6 +146,24 @@ class StructuredProductRegistry {
 	}
 
 	/**
+	 * Blank daily entries for consecutive days, starting on the given date.
+	 *
+	 * @return list<array{date: string, daily_description: string, wind_description: string}>
+	 */
+	private static function buildBlankDailyEntries(\DateTimeImmutable $start, int $days): array {
+		$entries = [];
+		for ($dayOffset = 0; $dayOffset < $days; $dayOffset++) {
+			$entries[] = [
+				'date' => $start->modify(sprintf('+%d days', $dayOffset))->format('Y-m-d'),
+				'daily_description' => '',
+				'wind_description' => '',
+			];
+		}
+
+		return $entries;
+	}
+
+	/**
 	 * @return array<string, mixed>|null
 	 */
 	public function get(string $type): ?array {
@@ -137,15 +171,13 @@ class StructuredProductRegistry {
 		$today = $todayDate->format('Y-m-d');
 		$tomorrow = $todayDate->modify('+1 day')->format('Y-m-d');
 		$fourDayEnd = $todayDate->modify('+3 days')->format('Y-m-d');
-		$weekEnd = $todayDate->modify('+6 days')->format('Y-m-d');
-		$fourDayEntries = [];
-		for ($dayOffset = 0; $dayOffset < 4; $dayOffset++) {
-			$fourDayEntries[] = [
-				'date' => $todayDate->modify(sprintf('+%d days', $dayOffset))->format('Y-m-d'),
-				'daily_description' => '',
-				'wind_description' => '',
-			];
-		}
+		$fourDayEntries = self::buildBlankDailyEntries($todayDate, 4);
+		// The weekly outlook always runs Friday to Thursday. Default to the
+		// upcoming Friday (today, when today is a Friday).
+		$weeklyStartDate = $todayDate->modify('friday');
+		$weeklyStart = $weeklyStartDate->format('Y-m-d');
+		$weeklyEnd = $weeklyStartDate->modify(sprintf('+%d days', self::WEEKLY_DAYS - 1))->format('Y-m-d');
+		$weeklyEntries = self::buildBlankDailyEntries($weeklyStartDate, self::WEEKLY_DAYS);
 		$currentYear = (int)$todayDate->format('Y');
 		$currentMonth = (int)$todayDate->format('n');
 		$currentSeason = $currentMonth >= 7
@@ -624,14 +656,18 @@ class StructuredProductRegistry {
 						'label' => 'Weekly period start',
 						'type' => 'date',
 						'required' => true,
-						'default' => $today,
+						'default' => $weeklyStart,
+						'weekday' => self::WEEKLY_START_WEEKDAY,
+						'helperText' => 'The week always starts on a Friday.',
 					],
 					[
 						'name' => 'weekly_period_end',
 						'label' => 'Weekly period end',
 						'type' => 'date',
 						'required' => true,
-						'default' => $weekEnd,
+						'default' => $weeklyEnd,
+						'readOnly' => true,
+						'helperText' => 'Calculated automatically as the following Thursday.',
 					],
 					[
 						'name' => 'weekly_summary',
@@ -647,19 +683,19 @@ class StructuredProductRegistry {
 						'label' => 'Daily forecast entries',
 						'type' => 'dailyentries',
 						'required' => true,
-						'emptyText' => 'No daily forecast entries added yet.',
-						'default' => [[
-							'date' => '',
-							'daily_description' => '',
-							'wind_description' => '',
-						]],
+						'exactEntries' => self::WEEKLY_DAYS,
+						'lockRows' => true,
+						'lockDates' => true,
+						'helperText' => 'Complete the forecast and wind description for each day, Friday to Thursday.',
+						'emptyText' => 'Seven daily forecast entries are required.',
+						'default' => $weeklyEntries,
 					],
 				],
 				'sections' => [
 					[
 						'id' => 'identity',
 						'title' => 'Document identity',
-						'description' => 'Set the issue date and weekly forecast period.',
+						'description' => 'Set the issue date and the Friday the weekly forecast period starts on.',
 						'layout' => 'grid',
 						'fields' => ['issue_date', 'weekly_period_start', 'weekly_period_end'],
 					],
@@ -673,7 +709,7 @@ class StructuredProductRegistry {
 					[
 						'id' => 'daily',
 						'title' => 'Daily forecast entries',
-						'description' => 'Add one structured forecast entry per day in the forecast period.',
+						'description' => 'One structured forecast entry for each day of the week, Friday to Thursday.',
 						'layout' => 'stack',
 						'fields' => ['daily_entries'],
 					],
@@ -1139,6 +1175,12 @@ class StructuredProductRegistry {
 
 			if ($normalized !== '' && $type === 'date' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $normalized) !== 1) {
 				$errors[$name] = sprintf('%s must be a valid date.', $field['label']);
+			} elseif ($normalized !== '' && $type === 'date' && isset($field['weekday'])) {
+				$weekday = (int)$field['weekday'];
+				$date = \DateTimeImmutable::createFromFormat('!Y-m-d', $normalized);
+				if ($date === false || (int)$date->format('N') !== $weekday) {
+					$errors[$name] = sprintf('%s must be a %s.', $field['label'], self::WEEKDAY_NAMES[$weekday] ?? 'valid day');
+				}
 			}
 
 			if ($normalized !== '' && $type === 'time' && preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/', $normalized) !== 1) {
@@ -1174,8 +1216,25 @@ class StructuredProductRegistry {
 
 		$weeklyStart = $values['weekly_period_start'] ?? null;
 		$weeklyEnd = $values['weekly_period_end'] ?? null;
-		if (is_string($weeklyStart) && is_string($weeklyEnd) && $weeklyStart !== '' && $weeklyEnd !== '' && $weeklyStart > $weeklyEnd) {
-			$errors['weekly_period_end'] = 'Weekly period end must be on or after weekly period start.';
+		if (is_string($weeklyStart) && is_string($weeklyEnd) && $weeklyStart !== '' && $weeklyEnd !== '' && !isset($errors['weekly_period_start'])) {
+			try {
+				$startDate = new \DateTimeImmutable($weeklyStart);
+				$expectedEnd = $startDate->modify(sprintf('+%d days', self::WEEKLY_DAYS - 1))->format('Y-m-d');
+				if ($weeklyEnd !== $expectedEnd) {
+					$errors['weekly_period_end'] = 'Weekly period end must be the Thursday six days after the start.';
+				}
+
+				$entries = is_array($values['daily_entries'] ?? null) ? $values['daily_entries'] : [];
+				foreach (array_values($entries) as $index => $entry) {
+					$expectedDate = $startDate->modify(sprintf('+%d days', $index))->format('Y-m-d');
+					if (($entry['date'] ?? '') !== $expectedDate) {
+						$errors['daily_entries'] ??= 'Daily forecast entries must match the seven days of the week, Friday to Thursday.';
+						break;
+					}
+				}
+			} catch (\Throwable) {
+				$errors['weekly_period_end'] = 'Weekly period must contain valid dates.';
+			}
 		}
 
 		$fourDayStart = $values['four_day_period_start'] ?? null;

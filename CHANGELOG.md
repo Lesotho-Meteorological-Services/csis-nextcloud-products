@@ -20,6 +20,7 @@ All notable changes to CSIS Products are recorded here. The format follows [Keep
 - "Two day" forecast renamed **Mid-day weather update** in the menu, form, messages and filenames (`Mid-day_Weather_Update_<date>.docx`) (E-07). The internal type key stays `two_day`.
 - The morning forecast offers only the 06:00 – 18:00 valid period and a custom range (E-06). The server rejects the removed ranges.
 - The server accepts only known stations, rejects duplicate stations and always writes station rows in the LMS order (E-08).
+- The weekly forecast always covers seven days, Friday to Thursday. The start defaults to the upcoming Friday, the end date is calculated, and the form lists all seven days. The server rejects a start that is not a Friday, a week that is not seven days, and entries that do not match the week's dates.
 - Validation messages name the station, for example "Mokhotlong: enter all four temperatures or leave the row blank."
 - Dependencies are pinned to exact versions. `@nextcloud/router` and `@nextcloud/l10n`, which were used but not declared, are now declared.
 - Code reformatted to the new standards (no behaviour change).

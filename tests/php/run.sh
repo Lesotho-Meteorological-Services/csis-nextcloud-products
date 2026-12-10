@@ -9,7 +9,7 @@ set -eu
 
 CONTAINER="${NEXTCLOUD_CONTAINER:-nextcloud-app}"
 APP_DIR="${APP_DIR_IN_CONTAINER:-/var/www/html/custom_apps/csis_products}"
-SUITES="${*:-morning_valid_times midday_update station_grid temperature_format}"
+SUITES="${*:-morning_valid_times midday_update station_grid temperature_format weekly_forecast}"
 
 status=0
 for suite in $SUITES; do
