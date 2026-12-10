@@ -42,6 +42,8 @@ flowchart LR
 | `login-screen.js`     | Loaded on every page; hides the OIDC button on the login screen.                                                                          |
 | `styles.css`          | All styles, scoped under `.csis-product-form` and `.csis-products-*`.                                                                     |
 
+`css/login.css` is a static stylesheet, registered with `Util::addStyle` and scoped to `#body-login`, so the login page spacing applies before any script runs.
+
 `webpack.config.js` builds two entries with `@nextcloud/webpack-vue-config`: `init` and `login-screen`. They become `js/csis_products-init.js` and `js/csis_products-login-screen.js`, which `lib/AppInfo/Application.php` registers with `Util::addInitScript`.
 
 ### Creating a product

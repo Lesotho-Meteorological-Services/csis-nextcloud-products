@@ -25,5 +25,7 @@ class Application extends App implements IBootstrap {
 		// Match @nextcloud/webpack-vue-config output name: <appId>-<entry>.
 		Util::addInitScript(self::APP_ID, self::APP_ID . '-init');
 		Util::addInitScript(self::APP_ID, self::APP_ID . '-login-screen');
+		// Static stylesheet, scoped to #body-login, so it applies before any script runs.
+		Util::addStyle(self::APP_ID, 'login');
 	}
 }

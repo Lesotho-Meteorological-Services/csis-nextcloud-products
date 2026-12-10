@@ -28,6 +28,7 @@ All notable changes to CSIS Products are recorded here. The format follows [Keep
 
 - A clean build no longer deletes `js/csis_products-login-screen.js`. The script now has its source in `src/login-screen.js`.
 - The Climate entry in the New menu no longer shows a submenu arrow.
+- Space between the Lesotho coat of arms and the login box on the login page (`css/login.css`).
 
 ### Removed
 

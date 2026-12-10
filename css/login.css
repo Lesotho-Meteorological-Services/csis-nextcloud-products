@@ -1,0 +1,8 @@
+/*
+ * Login page only (#body-login). Loaded in the page head by Application::boot().
+ * Adds space between the Lesotho coat of arms and the login box, which core
+ * places directly against each other.
+ */
+#body-login .header-guest {
+	margin-block-end: calc(6 * var(--default-grid-baseline, 4px));
+}
