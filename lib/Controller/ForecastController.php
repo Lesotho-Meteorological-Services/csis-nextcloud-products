@@ -46,8 +46,8 @@ class ForecastController extends Controller {
 
         [$templateCandidates, $nameBase] = match ($type) {
             // Match current on-disk template names first, with generic fallbacks.
-            'morning' => [['722C_Morning Forecast.docx', 'daily_forecast.docx'], 'Morning_Forecast_' . $now->format('Y-m-d')],
-            'two_day' => [['722A_Two Day Forecast.docx', 'two_day_forecast.docx'], 'Two_Day_Forecast_' . $now->format('Y-m-d')],
+            'morning' => [['722C_Morning Forecast.docx', 'morning_forecast.docx'], 'Morning_Forecast_' . $now->format('Y-m-d')],
+            'two_day' => [['722A_Two Day Forecast.docx', 'midday_weather_update.docx'], 'Mid-day_Weather_Update_' . $now->format('Y-m-d')],
             'four_day' => [['722B_Four-Day Outlook.docx', 'four_day_forecast.docx'], 'Four_Day_Outlook_' . $now->format('Y-m-d')],
             'weekly' => [['723_Weekly Forecast.docx', 'weekly_forecast.docx'], 'Weekly_Forecast_' . $now->format('o-\WW')],
             'agromet_dekadal' => [['Agromet_Dekadal.docx', 'agromet_dekadal.docx'], 'Agromet_Dekadal_' . $this->dekadLabel($now)],

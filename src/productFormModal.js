@@ -1,4 +1,12 @@
 import { generateFilePath } from '@nextcloud/router'
+import {
+	STATION_GRID_TYPES,
+	createStationGridMarkup,
+	getStationGridValues,
+	initializeStationGridFields,
+	refreshStationGrid,
+	validateStationGridValue,
+} from './stationGrid.js'
 
 const LMS_LOGO_PATH = generateFilePath('csis_products', 'img', 'LMS_Logo.jpg')
 
@@ -46,7 +54,7 @@ const PRODUCT_ACTION_LABELS = {
 }
 const PRODUCT_SUBTITLES = {
 	morning: 'Create the morning forecast and expected maximum temperatures.',
-	two_day: 'Create the bilingual two-day forecast and station temperatures.',
+	two_day: 'Create the bilingual mid-day weather update and station temperatures.',
 	four_day: 'Create a four day outlook with four consecutive daily weather and wind entries.',
 	weekly: 'Create the weekly outlook with one structured entry per day.',
 	agromet_dekadal: 'Create a dekadal agrometeorological bulletin.',
@@ -278,7 +286,7 @@ function createFieldMarkup(field) {
 		? `data-show-when-field="${escapeHtml(field.showWhen.name)}" data-show-when-value="${escapeHtml(field.showWhen.equals)}"`
 		: ''
 
-	if (field.type === 'textarea' || field.type === 'taglist' || field.type === 'multiselect' || field.type === 'segmented' || field.type === 'driverlist' || field.type === 'temperaturetable' || field.type === 'twodaytemperaturetable' || field.type === 'dailyentries') {
+	if (field.type === 'textarea' || field.type === 'taglist' || field.type === 'multiselect' || field.type === 'segmented' || field.type === 'driverlist' || STATION_GRID_TYPES.has(field.type) || field.type === 'dailyentries') {
 		fieldClasses.push('csis-product-form__field--full')
 	}
 
@@ -562,68 +570,8 @@ function createFieldMarkup(field) {
 		`
 	}
 
-	if (field.type === 'temperaturetable') {
-		return `
-			<fieldset
-				class="${fieldClasses.join(' ')} csis-product-form__fieldset"
-				data-field="${escapeHtml(field.name)}"
-				data-temperaturetable-field="${escapeHtml(field.name)}"
-			>
-				<legend class="csis-product-form__label">${escapeHtml(field.label)} ${requiredMarker}</legend>
-				<div class="csis-product-form__temperaturetable">
-					<div class="csis-product-form__temperaturetable-shell">
-						<div class="csis-product-form__temperaturetable-header" aria-hidden="true">
-							<span>Area / Station</span>
-							<span>Expected Maximum Temperature (°C)</span>
-						</div>
-						<div class="csis-product-form__temperaturetable-values" data-temperaturetable-values></div>
-						<div class="csis-product-form__temperaturetable-actions">
-							<button type="button" class="csis-product-form__temperaturetable-add" data-temperaturetable-add>
-								Add row
-							</button>
-						</div>
-					</div>
-				</div>
-				<input type="hidden" data-temperaturetable-empty-text value="${escapeHtml(field.emptyText || 'No temperature rows added yet.')}">
-				<input type="hidden" data-temperaturetable-options value="${escapeHtml(JSON.stringify(field.areaOptions || []))}">
-				${helpText}
-				<p class="csis-product-form__error" hidden></p>
-			</fieldset>
-		`
-	}
-
-	if (field.type === 'twodaytemperaturetable') {
-		return `
-			<fieldset
-				class="${fieldClasses.join(' ')} csis-product-form__fieldset"
-				data-field="${escapeHtml(field.name)}"
-				data-twodaytable-field="${escapeHtml(field.name)}"
-			>
-				<legend class="csis-product-form__label">${escapeHtml(field.label)} ${requiredMarker}</legend>
-				<div class="csis-product-form__twodaytable">
-					<div class="csis-product-form__temperaturetable-shell">
-						<div class="csis-product-form__twodaytable-header" aria-hidden="true">
-							<span>Area / Station</span>
-							<span>Max This Afternoon (°C)</span>
-							<span>Min Tonight (°C)</span>
-							<span>Max Tomorrow (°C)</span>
-							<span>Min Tomorrow (°C)</span>
-							<span></span>
-						</div>
-						<div class="csis-product-form__twodaytable-values" data-twodaytable-values></div>
-						<div class="csis-product-form__temperaturetable-actions">
-							<button type="button" class="csis-product-form__temperaturetable-add" data-twodaytable-add>
-								Add row
-							</button>
-						</div>
-					</div>
-				</div>
-				<input type="hidden" data-twodaytable-empty-text value="${escapeHtml(field.emptyText || 'No temperature rows added yet.')}">
-				<input type="hidden" data-twodaytable-options value="${escapeHtml(JSON.stringify(field.areaOptions || []))}">
-				${helpText}
-				<p class="csis-product-form__error" hidden></p>
-			</fieldset>
-		`
+	if (STATION_GRID_TYPES.has(field.type)) {
+		return createStationGridMarkup(field, { fieldClasses, requiredMarker, helpText })
 	}
 
 	if (field.type === 'dailyentries') {
@@ -711,69 +659,8 @@ function validateField(field, value) {
 		return ''
 	}
 
-	if (field.type === 'temperaturetable') {
-		if (!Array.isArray(value) || value.length === 0) {
-			return field.required ? `${field.label} is required.` : ''
-		}
-
-		for (const row of value) {
-			if (!row || typeof row !== 'object') {
-				return `One or more ${field.label.toLowerCase()} rows are invalid.`
-			}
-
-			if (String(row.area || '').trim() === '' || String(row.temperature || '').trim() === '') {
-				return `Each ${field.label.toLowerCase()} row must include an area and temperature.`
-			}
-
-			const numericTemperature = Number(row.temperature)
-			if (!Number.isFinite(numericTemperature)) {
-				return `Each ${field.label.toLowerCase()} row must include a numeric temperature.`
-			}
-
-			if (numericTemperature < -10 || numericTemperature > 50) {
-				return `Each ${field.label.toLowerCase()} row must use a temperature between -10 and 50°C.`
-			}
-		}
-
-		return ''
-	}
-
-	if (field.type === 'twodaytemperaturetable') {
-		if (!Array.isArray(value) || value.length === 0) {
-			return field.required ? `${field.label} is required.` : ''
-		}
-
-		const numericKeys = ['max_this_afternoon', 'min_tonight', 'max_tomorrow', 'min_tomorrow']
-		let hasCompletedRow = false
-
-		for (const row of value) {
-			if (!row || typeof row !== 'object') {
-				return `One or more ${field.label.toLowerCase()} rows are invalid.`
-			}
-
-			const hasAnyValue = numericKeys.some((key) => String(row[key] || '').trim() !== '')
-			if (!hasAnyValue) {
-				continue
-			}
-
-			hasCompletedRow = true
-			if (String(row.area || '').trim() === '') {
-				return `Each ${field.label.toLowerCase()} row must include an area.`
-			}
-
-			for (const key of numericKeys) {
-				const numericTemperature = Number(row[key])
-				if (!Number.isFinite(numericTemperature)) {
-					return `Each ${field.label.toLowerCase()} row must include numeric temperatures in every column.`
-				}
-			}
-		}
-
-		if (!hasCompletedRow) {
-			return field.required ? `${field.label} is required.` : ''
-		}
-
-		return ''
+	if (STATION_GRID_TYPES.has(field.type)) {
+		return validateStationGridValue(field, value)
 	}
 
 	if (field.type === 'dailyentries') {
@@ -1368,252 +1255,6 @@ function initializeDriverListFields(overlay) {
 	}
 }
 
-function normalizeTemperatureValue(value) {
-	return String(value || '').trim()
-}
-
-function getTemperatureTableOptions(wrapper) {
-	const rawValue = wrapper.querySelector('[data-temperaturetable-options]')?.getAttribute('value') || '[]'
-	try {
-		const parsed = JSON.parse(rawValue)
-		return Array.isArray(parsed) ? parsed : []
-	} catch (error) {
-		return []
-	}
-}
-
-function getTemperatureTableRows(wrapper) {
-	return Array.from(wrapper.querySelectorAll('[data-temperaturetable-row]')).map((row) => {
-		const areaSelect = row.querySelector('[data-temperaturetable-area-select]')
-		const area = normalizeTemperatureValue(areaSelect?.value || '')
-		const temperature = normalizeTemperatureValue(row.querySelector('[data-temperaturetable-temperature]')?.value || '')
-
-		return { area, temperature }
-	}).filter((row) => row.area !== '' || row.temperature !== '')
-}
-
-function renderTemperatureTable(wrapper, rows) {
-	const container = wrapper.querySelector('[data-temperaturetable-values]')
-	if (!container) {
-		return
-	}
-
-	const emptyText = wrapper.querySelector('[data-temperaturetable-empty-text]')?.getAttribute('value')
-		|| 'No temperature rows added yet.'
-	const options = getTemperatureTableOptions(wrapper)
-
-	if (rows.length === 0) {
-		container.innerHTML = `<p class="csis-product-form__temperaturetable-empty">${escapeHtml(emptyText)}</p>`
-		return
-	}
-
-	container.innerHTML = rows.map((row, index) => {
-		const matchesOption = options.some((option) => option.value === row.area)
-		const selectedAreaValue = matchesOption ? row.area : ''
-		const areaOptions = options.map((option) => `
-			<option value="${escapeHtml(option.value)}" ${option.value === selectedAreaValue ? 'selected' : ''}>
-				${escapeHtml(option.label)}
-			</option>
-		`).join('')
-
-		return `
-			<div class="csis-product-form__temperaturetable-row" data-temperaturetable-row data-row-index="${index}">
-				<div class="csis-product-form__temperaturetable-area">
-					<label class="csis-product-form__temperaturetable-label">Area / Station</label>
-					<select class="csis-product-form__temperaturetable-select" data-temperaturetable-area-select>
-						<option value="">Select area / station</option>
-						${areaOptions}
-					</select>
-				</div>
-				<div class="csis-product-form__temperaturetable-temp">
-					<label class="csis-product-form__temperaturetable-label">Expected Maximum Temperature (°C)</label>
-					<input
-						type="number"
-						step="1"
-						min="-10"
-						max="50"
-						inputmode="numeric"
-						class="csis-product-form__temperaturetable-number"
-						data-temperaturetable-temperature
-						value="${escapeHtml(row.temperature || '')}"
-					>
-				</div>
-				<div class="csis-product-form__temperaturetable-row-actions">
-					<button type="button" class="csis-product-form__temperaturetable-remove" data-temperaturetable-remove aria-label="Remove row">
-						&times;
-					</button>
-				</div>
-			</div>
-		`
-	}).join('')
-}
-
-function initializeTemperatureTableFields(overlay) {
-	const wrappers = Array.from(overlay.querySelectorAll('[data-temperaturetable-field]'))
-	if (wrappers.length === 0) {
-		return
-	}
-
-	for (const wrapper of wrappers) {
-		const defaults = wrapper.dataset.defaultRows ? JSON.parse(wrapper.dataset.defaultRows) : []
-		const rows = Array.isArray(defaults) && defaults.length > 0 ? defaults : [{ area: '', temperature: '' }]
-		renderTemperatureTable(wrapper, rows)
-
-		wrapper.addEventListener('click', (event) => {
-			const addButton = event.target.closest('[data-temperaturetable-add]')
-			if (addButton instanceof HTMLElement) {
-				const rows = getTemperatureTableRows(wrapper)
-				rows.push({ area: '', temperature: '' })
-				renderTemperatureTable(wrapper, rows)
-				return
-			}
-
-			const removeButton = event.target.closest('[data-temperaturetable-remove]')
-			if (!(removeButton instanceof HTMLElement)) {
-				return
-			}
-
-			const row = removeButton.closest('[data-temperaturetable-row]')
-			if (!(row instanceof HTMLElement)) {
-				return
-			}
-
-			const rowIndex = Number(row.dataset.rowIndex)
-			const rows = getTemperatureTableRows(wrapper).filter((_, index) => index !== rowIndex)
-			renderTemperatureTable(wrapper, rows)
-		})
-	}
-}
-
-function getTwoDayTableOptions(wrapper) {
-	const rawValue = wrapper.querySelector('[data-twodaytable-options]')?.getAttribute('value') || '[]'
-	try {
-		const parsed = JSON.parse(rawValue)
-		return Array.isArray(parsed) ? parsed : []
-	} catch (error) {
-		return []
-	}
-}
-
-function getTwoDayTemperatureRows(wrapper) {
-	return Array.from(wrapper.querySelectorAll('[data-twodaytable-row]')).map((row) => {
-		const areaSelect = row.querySelector('[data-twodaytable-area-select]')
-		const area = normalizeTemperatureValue(areaSelect?.value || '')
-
-		return {
-			area,
-			max_this_afternoon: normalizeTemperatureValue(row.querySelector('[data-twodaytable-max-this-afternoon]')?.value || ''),
-			min_tonight: normalizeTemperatureValue(row.querySelector('[data-twodaytable-min-tonight]')?.value || ''),
-			max_tomorrow: normalizeTemperatureValue(row.querySelector('[data-twodaytable-max-tomorrow]')?.value || ''),
-			min_tomorrow: normalizeTemperatureValue(row.querySelector('[data-twodaytable-min-tomorrow]')?.value || ''),
-		}
-	}).filter((row) => row.area !== ''
-		|| row.max_this_afternoon !== ''
-		|| row.min_tonight !== ''
-		|| row.max_tomorrow !== ''
-		|| row.min_tomorrow !== '')
-}
-
-function renderTwoDayTemperatureTable(wrapper, rows) {
-	const container = wrapper.querySelector('[data-twodaytable-values]')
-	if (!container) {
-		return
-	}
-
-	const emptyText = wrapper.querySelector('[data-twodaytable-empty-text]')?.getAttribute('value')
-		|| 'No temperature rows added yet.'
-	const options = getTwoDayTableOptions(wrapper)
-
-	if (rows.length === 0) {
-		container.innerHTML = `<p class="csis-product-form__temperaturetable-empty">${escapeHtml(emptyText)}</p>`
-		return
-	}
-
-	container.innerHTML = rows.map((row, index) => {
-		const matchesOption = options.some((option) => option.value === row.area)
-		const selectedAreaValue = matchesOption ? row.area : ''
-		const areaOptions = options.map((option) => `
-			<option value="${escapeHtml(option.value)}" ${option.value === selectedAreaValue ? 'selected' : ''}>
-				${escapeHtml(option.label)}
-			</option>
-		`).join('')
-
-		const renderNumericCell = (label, value, dataAttr) => `
-			<div class="csis-product-form__twodaytable-temp">
-				<label class="csis-product-form__temperaturetable-label">${escapeHtml(label)}</label>
-				<input
-					type="number"
-					step="1"
-					inputmode="numeric"
-					class="csis-product-form__temperaturetable-number"
-					${dataAttr}
-					value="${escapeHtml(value || '')}"
-				>
-			</div>
-		`
-
-		return `
-			<div class="csis-product-form__twodaytable-row" data-twodaytable-row data-row-index="${index}">
-				<div class="csis-product-form__twodaytable-area">
-					<label class="csis-product-form__temperaturetable-label">Area / Station</label>
-					<select class="csis-product-form__temperaturetable-select" data-twodaytable-area-select>
-						<option value="">Select area / station</option>
-						${areaOptions}
-					</select>
-				</div>
-				${renderNumericCell('Max This Afternoon (°C)', row.max_this_afternoon, 'data-twodaytable-max-this-afternoon')}
-				${renderNumericCell('Min Tonight (°C)', row.min_tonight, 'data-twodaytable-min-tonight')}
-				${renderNumericCell('Max Tomorrow (°C)', row.max_tomorrow, 'data-twodaytable-max-tomorrow')}
-				${renderNumericCell('Min Tomorrow (°C)', row.min_tomorrow, 'data-twodaytable-min-tomorrow')}
-				<div class="csis-product-form__temperaturetable-row-actions">
-					<button type="button" class="csis-product-form__temperaturetable-remove" data-twodaytable-remove aria-label="Remove row">
-						&times;
-					</button>
-				</div>
-			</div>
-		`
-	}).join('')
-}
-
-function initializeTwoDayTemperatureTableFields(overlay) {
-	const wrappers = Array.from(overlay.querySelectorAll('[data-twodaytable-field]'))
-	if (wrappers.length === 0) {
-		return
-	}
-
-	for (const wrapper of wrappers) {
-		const defaults = wrapper.dataset.defaultRows ? JSON.parse(wrapper.dataset.defaultRows) : []
-		const rows = Array.isArray(defaults) && defaults.length > 0
-			? defaults
-			: [{ area: '', max_this_afternoon: '', min_tonight: '', max_tomorrow: '', min_tomorrow: '' }]
-		renderTwoDayTemperatureTable(wrapper, rows)
-
-		wrapper.addEventListener('click', (event) => {
-			const addButton = event.target.closest('[data-twodaytable-add]')
-			if (addButton instanceof HTMLElement) {
-				const rows = getTwoDayTemperatureRows(wrapper)
-				rows.push({ area: '', max_this_afternoon: '', min_tonight: '', max_tomorrow: '', min_tomorrow: '' })
-				renderTwoDayTemperatureTable(wrapper, rows)
-				return
-			}
-
-			const removeButton = event.target.closest('[data-twodaytable-remove]')
-			if (!(removeButton instanceof HTMLElement)) {
-				return
-			}
-
-			const row = removeButton.closest('[data-twodaytable-row]')
-			if (!(row instanceof HTMLElement)) {
-				return
-			}
-
-			const rowIndex = Number(row.dataset.rowIndex)
-			const rows = getTwoDayTemperatureRows(wrapper).filter((_, index) => index !== rowIndex)
-			renderTwoDayTemperatureTable(wrapper, rows)
-		})
-	}
-}
-
 function getDailyEntries(wrapper) {
 	return Array.from(wrapper.querySelectorAll('[data-dailyentry-item]')).map((item) => ({
 		date: String(item.querySelector('[data-dailyentry-date]')?.value ?? '').trim(),
@@ -1843,8 +1484,7 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 		const destroyMultiselects = initializeMultiselectFields(overlay)
 		initializeTaglistFields(overlay)
 		initializeDriverListFields(overlay)
-		initializeTemperatureTableFields(overlay)
-		initializeTwoDayTemperatureTableFields(overlay)
+		initializeStationGridFields(overlay, definition.type)
 		initializeDailyEntriesFields(overlay)
 		initializeCustomSelectFields(overlay)
 		updateConditionalFields(overlay)
@@ -1947,15 +1587,9 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 					continue
 				}
 
-				if (field.type === 'temperaturetable') {
-					const wrapper = overlay.querySelector(`[data-temperaturetable-field="${CSS.escape(field.name)}"]`)
-					values[field.name] = wrapper ? getTemperatureTableRows(wrapper) : []
-					continue
-				}
-
-				if (field.type === 'twodaytemperaturetable') {
-					const wrapper = overlay.querySelector(`[data-twodaytable-field="${CSS.escape(field.name)}"]`)
-					values[field.name] = wrapper ? getTwoDayTemperatureRows(wrapper) : []
+				if (STATION_GRID_TYPES.has(field.type)) {
+					const wrapper = overlay.querySelector(`[data-stationgrid-field="${CSS.escape(field.name)}"]`)
+					values[field.name] = wrapper ? getStationGridValues(wrapper) : []
 					continue
 				}
 
@@ -2230,25 +1864,8 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				continue
 			}
 
-			if (field.type === 'temperaturetable') {
-				const wrapper = overlay.querySelector(`[data-temperaturetable-field="${CSS.escape(field.name)}"]`)
-				if (wrapper) {
-					wrapper.dataset.defaultRows = JSON.stringify(Array.isArray(field.default) ? field.default : [])
-					const rows = Array.isArray(field.default) && field.default.length > 0 ? field.default : [{ area: '', temperature: '' }]
-					renderTemperatureTable(wrapper, rows)
-				}
-				continue
-			}
-
-			if (field.type === 'twodaytemperaturetable') {
-				const wrapper = overlay.querySelector(`[data-twodaytable-field="${CSS.escape(field.name)}"]`)
-				if (wrapper) {
-					wrapper.dataset.defaultRows = JSON.stringify(Array.isArray(field.default) ? field.default : [])
-					const rows = Array.isArray(field.default) && field.default.length > 0
-						? field.default
-						: [{ area: '', max_this_afternoon: '', min_tonight: '', max_tomorrow: '', min_tomorrow: '' }]
-					renderTwoDayTemperatureTable(wrapper, rows)
-				}
+			if (STATION_GRID_TYPES.has(field.type)) {
+				// Station grids are fully rendered by initializeStationGridFields.
 				continue
 			}
 
@@ -2365,10 +1982,6 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				|| event.target.closest('[data-driver-option]')
 				|| event.target.closest('[data-driverlist-add]')
 				|| event.target.closest('[data-driver-remove]')
-				|| event.target.closest('[data-temperaturetable-add]')
-				|| event.target.closest('[data-temperaturetable-remove]')
-				|| event.target.closest('[data-twodaytable-add]')
-				|| event.target.closest('[data-twodaytable-remove]')
 				|| event.target.closest('[data-dailyentries-add]')
 				|| event.target.closest('[data-dailyentry-remove]')
 				|| event.target.closest('[data-multiselect-option]')
@@ -2387,9 +2000,14 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				touchedFields.add(field.name)
 			}
 
+			for (const grid of overlay.querySelectorAll('[data-stationgrid-field]')) {
+				refreshStationGrid(grid, { flagMissing: true })
+			}
+
 			const { values, hasErrors } = validateForm({ forceAll: true })
 			if (hasErrors) {
-				const firstInvalidControl = overlay.querySelector('.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button')
+				const firstInvalidControl = overlay.querySelector('.csis-product-form__field.has-error .csis-stations__input[aria-invalid="true"]')
+					|| overlay.querySelector('.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button')
 				if (firstInvalidControl instanceof HTMLElement) {
 					firstInvalidControl.focus()
 					firstInvalidControl.scrollIntoView({ behavior: 'smooth', block: 'center' })

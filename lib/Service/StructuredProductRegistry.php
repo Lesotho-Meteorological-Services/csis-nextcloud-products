@@ -90,12 +90,13 @@ class StructuredProductRegistry {
 		'Drought conditions',
 	];
 
+	// E-06: only the standard 06:00 – 18:00 period plus a custom range are offered.
 	private const MORNING_FORECAST_VALID_TIMES = [
 		'06:00 – 18:00',
-		'06:00 – 12:00',
-		'06:00 – 15:00',
 	];
 
+	// Station list and order used by the morning and mid-day update temperature grids (E-08).
+	// Rows are always written to the document in this order.
 	private const MORNING_AREA_OPTIONS = [
 		'Maseru',
 		'Moshoeshoe I',
@@ -353,7 +354,7 @@ class StructuredProductRegistry {
 						'label' => 'Expected maximum temperatures by area',
 						'type' => 'temperaturetable',
 						'required' => true,
-						'helperText' => 'Enter the expected maximum temperature for each forecast area or station.',
+						'helperText' => 'All stations are listed. Untick a station to leave it out; stations left blank are not included in the document. Press Enter to move to the next station.',
 						'emptyText' => 'No temperature rows added yet.',
 						'areaOptions' => $this->mapOptions(self::MORNING_AREA_OPTIONS),
 					],
@@ -382,11 +383,13 @@ class StructuredProductRegistry {
 					],
 				],
 			],
+			// E-07: shown to users as "Mid-day Weather Update". The internal type key stays
+			// 'two_day' so existing links, saved station sets and the 722A template keep working.
 			'two_day' => [
 				'type' => 'two_day',
 				'category' => 'weather',
-				'label' => 'Two Day Weather Forecast',
-				'subtitle' => 'Complete the required fields to generate the two day weather forecast.',
+				'label' => 'Mid-day Weather Update',
+				'subtitle' => 'Complete the required fields to generate the mid-day weather update.',
 				'modalWidth' => 720,
 				'template' => '722A_Two Day Forecast.docx',
 				'placeholders' => [
@@ -491,16 +494,9 @@ class StructuredProductRegistry {
 						'label' => 'Expected temperatures by area',
 						'type' => 'twodaytemperaturetable',
 						'required' => true,
-						'helperText' => 'Enter the forecast maximum and minimum temperatures for each area or station.',
+						'helperText' => 'All stations are listed. Untick a station to leave it out; stations left blank are not included in the document. Press Enter to move to the next station.',
 						'emptyText' => 'No temperature rows added yet.',
 						'areaOptions' => $this->mapOptions(self::MORNING_AREA_OPTIONS),
-						'default' => [[
-							'area' => '',
-							'max_this_afternoon' => '',
-							'min_tonight' => '',
-							'max_tomorrow' => '',
-							'min_tomorrow' => '',
-						]],
 					],
 				],
 				'sections' => [
@@ -1020,20 +1016,26 @@ class StructuredProductRegistry {
 			}
 
 			if ($type === 'temperaturetable') {
-				$normalizedRows = $this->normalizeTemperatureRows($rawValue);
-				if ($required && $normalizedRows === []) {
-					$errors[$name] = sprintf('%s is required.', $field['label']);
+				[$normalizedRows, $stationError] = $this->orderStationRows($this->normalizeTemperatureRows($rawValue), $field);
+				if ($stationError !== null) {
+					$errors[$name] = $stationError;
+				} elseif ($required && $normalizedRows === []) {
+					$errors[$name] = 'Enter temperatures for at least one station.';
 				}
 
-				foreach ($normalizedRows as $index => $row) {
+				foreach ($normalizedRows as $row) {
+					if (isset($errors[$name])) {
+						break;
+					}
+
 					if (!is_numeric($row['temperature'])) {
-						$errors[$name] = sprintf('Row %d temperature must be numeric.', $index + 1);
+						$errors[$name] = sprintf('%s: temperature must be numeric.', $row['area']);
 						break;
 					}
 
 					$temperature = (float)$row['temperature'];
 					if ($temperature < -10 || $temperature > 50) {
-						$errors[$name] = sprintf('Row %d temperature must be between -10 and 50°C.', $index + 1);
+						$errors[$name] = sprintf('%s: temperature must be between -10 and 50°C.', $row['area']);
 						break;
 					}
 				}
@@ -1048,19 +1050,26 @@ class StructuredProductRegistry {
 					$normalizedRows,
 					static fn (array $row): bool => !self::isTwoDayRowCompletelyBlank($row),
 				));
-				if ($required && $completedRows === []) {
-					$errors[$name] = sprintf('%s is required.', $field['label']);
+				[$completedRows, $stationError] = $this->orderStationRows($completedRows, $field);
+				if ($stationError !== null) {
+					$errors[$name] = $stationError;
+				} elseif ($required && $completedRows === []) {
+					$errors[$name] = 'Enter temperatures for at least one station.';
 				}
 
-				foreach ($completedRows as $index => $row) {
-					if ($row['area'] === '') {
-						$errors[$name] = sprintf('Row %d area is required.', $index + 1);
+				foreach ($completedRows as $row) {
+					if (isset($errors[$name])) {
 						break;
 					}
 
 					foreach (['max_this_afternoon', 'min_tonight', 'max_tomorrow', 'min_tomorrow'] as $column) {
-						if (!is_numeric((string)$row[$column])) {
-							$errors[$name] = sprintf('Row %d contains an invalid temperature value.', $index + 1);
+						$cell = (string)$row[$column];
+						if ($cell === '') {
+							$errors[$name] = sprintf('%s: enter all four temperatures or leave the row blank.', $row['area']);
+							break 2;
+						}
+						if (!is_numeric($cell) || (float)$cell < -10 || (float)$cell > 50) {
+							$errors[$name] = sprintf('%s: temperatures must be numbers between -10 and 50°C.', $row['area']);
 							break 2;
 						}
 					}
@@ -1228,7 +1237,7 @@ class StructuredProductRegistry {
 		}
 
 		if (($definition['type'] ?? '') === 'two_day') {
-			$values['document_title'] = 'Two Day Forecast';
+			$values['document_title'] = 'Mid-day Weather Update';
 		}
 
 		if (($definition['type'] ?? '') === 'four_day') {
@@ -1276,6 +1285,7 @@ class StructuredProductRegistry {
 
 			if ($type === 'two_day') {
 				return [
+					'document_title' => (string)($values['document_title'] ?? 'Mid-day Weather Update'),
 					'issue_date' => $this->formatOrdinalDate((string)($values['issue_date'] ?? '')),
 					'forecast_valid_until_date' => $this->formatOrdinalDate((string)($values['forecast_valid_until_date'] ?? '')),
 					'forecast_valid_until_time' => (string)($values['forecast_valid_until_time'] ?? ''),
@@ -1372,7 +1382,7 @@ class StructuredProductRegistry {
 
 		if ($type === 'two_day') {
 			$issueDate = $this->slugify((string)($values['issue_date'] ?? ''));
-			return trim(sprintf('Two_Day_Forecast_%s', $issueDate !== '' ? $issueDate : 'undated'), '_');
+			return trim(sprintf('Mid-day_Weather_Update_%s', $issueDate !== '' ? $issueDate : 'undated'), '_');
 		}
 
 		if ($type === 'four_day') {
@@ -1637,6 +1647,41 @@ class StructuredProductRegistry {
 	 * @param mixed $rawValue
 	 * @return array<int, array{area: string, temperature: int|float}>
 	 */
+	/**
+	 * Keeps only stations from the field's station list, removes duplicates, and sorts the
+	 * rows into the station-list order, so documents always follow the LMS default order.
+	 *
+	 * @template T of array{area: string}
+	 * @param array<int, T> $rows
+	 * @param array<string, mixed> $field
+	 * @return array{0: array<int, T>, 1: ?string} rows and the first error, if any
+	 */
+	private function orderStationRows(array $rows, array $field): array {
+		$order = [];
+		foreach (($field['areaOptions'] ?? []) as $index => $option) {
+			$order[(string)($option['value'] ?? '')] = $index;
+		}
+
+		$byStation = [];
+		foreach ($rows as $row) {
+			$area = $row['area'];
+			if ($area === '') {
+				return [[], 'Each temperature row must name a station.'];
+			}
+			if ($order !== [] && !isset($order[$area])) {
+				return [[], sprintf('%s is not in the station list.', $area)];
+			}
+			if (isset($byStation[$area])) {
+				return [[], sprintf('%s appears more than once.', $area)];
+			}
+			$byStation[$area] = $row;
+		}
+
+		uksort($byStation, static fn (string $a, string $b): int => ($order[$a] ?? PHP_INT_MAX) <=> ($order[$b] ?? PHP_INT_MAX));
+
+		return [array_values($byStation), null];
+	}
+
 	private function normalizeTemperatureRows(mixed $rawValue): array {
 		if (!is_array($rawValue)) {
 			return [];

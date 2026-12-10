@@ -224,6 +224,15 @@ class DocxTemplateService {
 			}
 		}
 
+		// E-07: print the product title above the issue line. The 722A template has no title of its own.
+		$documentTitle = mb_strtoupper(trim((string)($placeholders['document_title'] ?? '')));
+		if ($documentTitle !== '' && isset($bodyParagraphs[0]) && $this->findParagraphIndex($xpath, $bodyParagraphs, $documentTitle) === null) {
+			$bodyParagraphs[0]->parentNode?->insertBefore(
+				$this->createTitleParagraph($dom, $documentTitle),
+				$bodyParagraphs[0],
+			);
+		}
+
 		if (isset($bodyParagraphs[0])) {
 			$issueLine = sprintf(
 				'Date of Issue: %s Weather Forecast Valid Until: %s at %s',
@@ -855,7 +864,7 @@ class DocxTemplateService {
 			}
 
 			if (isset($cells[1])) {
-				$this->setCellText($dom, $xpath, $cells[1], $rowData['temperature']);
+				$this->setCellText($dom, $xpath, $cells[1], TemperatureFormatter::format($rowData['temperature']));
 			}
 
 			$table->appendChild($row);
@@ -928,20 +937,65 @@ class DocxTemplateService {
 				$this->setCellText($dom, $xpath, $cells[0], $rowData['area']);
 			}
 			if (isset($cells[1])) {
-				$this->setCellText($dom, $xpath, $cells[1], $rowData['max_this_afternoon']);
+				$this->setCellText($dom, $xpath, $cells[1], TemperatureFormatter::format($rowData['max_this_afternoon']));
 			}
 			if (isset($cells[2])) {
-				$this->setCellText($dom, $xpath, $cells[2], $rowData['min_tonight']);
+				$this->setCellText($dom, $xpath, $cells[2], TemperatureFormatter::format($rowData['min_tonight']));
 			}
 			if (isset($cells[3])) {
-				$this->setCellText($dom, $xpath, $cells[3], $rowData['max_tomorrow']);
+				$this->setCellText($dom, $xpath, $cells[3], TemperatureFormatter::format($rowData['max_tomorrow']));
 			}
 			if (isset($cells[4])) {
-				$this->setCellText($dom, $xpath, $cells[4], $rowData['min_tomorrow']);
+				$this->setCellText($dom, $xpath, $cells[4], TemperatureFormatter::format($rowData['min_tomorrow']));
 			}
 
 			$table->appendChild($row);
 		}
+	}
+
+	/**
+	 * A centred, bold title paragraph in the 722A template's typeface (Times New Roman, 14 pt).
+	 */
+	private function createTitleParagraph(\DOMDocument $dom, string $text): \DOMElement {
+		$ns = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+		$runProperties = static function () use ($dom, $ns): \DOMElement {
+			$rPr = $dom->createElementNS($ns, 'w:rPr');
+			$fonts = $dom->createElementNS($ns, 'w:rFonts');
+			foreach (['ascii', 'eastAsia', 'hAnsi', 'cs'] as $attribute) {
+				$fonts->setAttributeNS($ns, 'w:' . $attribute, 'Times New Roman');
+			}
+			$rPr->appendChild($fonts);
+			$rPr->appendChild($dom->createElementNS($ns, 'w:b'));
+			$rPr->appendChild($dom->createElementNS($ns, 'w:bCs'));
+			foreach (['w:sz', 'w:szCs'] as $sizeTag) {
+				$size = $dom->createElementNS($ns, $sizeTag);
+				$size->setAttributeNS($ns, 'w:val', '28');
+				$rPr->appendChild($size);
+			}
+			return $rPr;
+		};
+
+		$paragraph = $dom->createElementNS($ns, 'w:p');
+		$pPr = $dom->createElementNS($ns, 'w:pPr');
+		$pPr->appendChild($dom->createElementNS($ns, 'w:keepNext'));
+		$spacing = $dom->createElementNS($ns, 'w:spacing');
+		$spacing->setAttributeNS($ns, 'w:after', '160');
+		$pPr->appendChild($spacing);
+		$justification = $dom->createElementNS($ns, 'w:jc');
+		$justification->setAttributeNS($ns, 'w:val', 'center');
+		$pPr->appendChild($justification);
+		$pPr->appendChild($runProperties());
+		$paragraph->appendChild($pPr);
+
+		$run = $dom->createElementNS($ns, 'w:r');
+		$run->appendChild($runProperties());
+		$textNode = $dom->createElementNS($ns, 'w:t');
+		$textNode->setAttribute('xml:space', 'preserve');
+		$textNode->appendChild($dom->createTextNode($text));
+		$run->appendChild($textNode);
+		$paragraph->appendChild($run);
+
+		return $paragraph;
 	}
 
 	private function setCellText(\DOMDocument $dom, \DOMXPath $xpath, \DOMElement $cell, string $text): void {
