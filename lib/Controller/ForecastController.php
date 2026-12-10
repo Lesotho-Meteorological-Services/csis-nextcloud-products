@@ -9,7 +9,6 @@ use OCP\AppFramework\Http\DataResponse;
 use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCP\IGroupManager;
 use OCA\CSISProducts\Service\DocxTemplateService;
 
 class ForecastController extends Controller {
@@ -18,7 +17,6 @@ class ForecastController extends Controller {
         IRequest $request,
         private IRootFolder $rootFolder,
         private IUserSession $userSession,
-        private IGroupManager $groupManager,
         private DocxTemplateService $docxTemplateService,
     ) {
         parent::__construct($appName, $request);
@@ -30,12 +28,6 @@ class ForecastController extends Controller {
         if ($user === null) {
             return new DataResponse(['message' => 'Not authenticated'], 401);
         }
-
-        // OPTIONAL security: enforce group
-        // If you want this, ensure the group exists in Nextcloud.
-        // if (!$this->groupManager->isInGroup($user->getUID(), 'LMS_Forecasters')) {
-        //     return new DataResponse(['message' => 'Not allowed'], 403);
-        // }
 
         $allowed = ['morning', 'two_day', 'four_day', 'weekly', 'agromet_dekadal', 'agromet_monthly', 'climate_seasonal', 'climate_ncof_report'];
         if (!in_array($type, $allowed, true)) {

@@ -214,10 +214,7 @@
 .csis-product-form__driverlist-input:focus-visible,
 .csis-product-form__driverlist-add:focus-visible,
 .csis-product-form__driver-description:focus-visible,
-.csis-product-form__temperaturetable-select:focus-visible,
-.csis-product-form__temperaturetable-number:focus-visible,
 .csis-product-form__temperaturetable-add:focus-visible,
-.csis-product-form__temperaturetable-remove:focus-visible,
 .csis-product-form__driver-remove:focus-visible,
 .csis-product-form__tag-remove:focus-visible,
 .csis-product-form__option-button:focus-visible {
@@ -394,11 +391,6 @@
 	border-color: var(--csis-border-strong);
 }
 
-.csis-product-form__temperaturetable-select:hover,
-.csis-product-form__temperaturetable-number:hover {
-	border-color: var(--csis-border-strong);
-}
-
 .csis-product-form__field input[readonly],
 .csis-product-form__field select[readonly],
 .csis-product-form__select-custom-input[readonly],
@@ -433,8 +425,7 @@
 .csis-product-form__field.has-error textarea,
 .csis-product-form__field.has-error .csis-product-form__multiselect-trigger,
 .csis-product-form__field.has-error .csis-product-form__taglist-shell,
-.csis-product-form__field.has-error .csis-product-form__driverlist-shell,
-.csis-product-form__field.has-error .csis-product-form__temperaturetable-shell {
+.csis-product-form__field.has-error .csis-product-form__driverlist-shell {
 	border-color: var(--csis-danger);
 	box-shadow: 0 0 0 2px rgba(187, 46, 46, 0.12);
 }
@@ -627,16 +618,6 @@
 	padding: 6px;
 }
 
-.csis-product-form__temperaturetable-shell {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 6px;
-	border: 1px solid var(--csis-border);
-	border-radius: 6px;
-	background: var(--csis-surface);
-}
-
 .csis-product-form__taglist-values {
 	display: flex;
 	flex-wrap: wrap;
@@ -794,18 +775,6 @@
 	gap: 8px;
 }
 
-.csis-product-form__temperaturetable-values {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
-.csis-product-form__twodaytable-values {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-}
-
 .csis-product-form__dailyentries-shell {
 	display: flex;
 	flex-direction: column;
@@ -894,33 +863,7 @@
 	color: var(--csis-text-muted);
 }
 
-.csis-product-form__temperaturetable-header {
-	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-	gap: 10px;
-	padding: 0 8px;
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--csis-text-muted);
-}
-
-.csis-product-form__twodaytable-header {
-	display: grid;
-	grid-template-columns: minmax(160px, 1.3fr) repeat(4, minmax(110px, 1fr)) auto;
-	gap: 10px;
-	padding: 0 8px;
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--csis-text-muted);
-}
-
 .csis-product-form__driverlist-empty {
-	margin: 0;
-	font-size: 11px;
-	color: var(--csis-text-muted);
-}
-
-.csis-product-form__temperaturetable-empty {
 	margin: 0;
 	font-size: 11px;
 	color: var(--csis-text-muted);
@@ -933,69 +876,12 @@
 	background: var(--csis-surface-subtle);
 }
 
-.csis-product-form__temperaturetable-row {
-	display: grid;
-	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
-	gap: 10px;
-	align-items: end;
-	padding: 8px;
-	border: 1px solid var(--csis-border);
-	border-radius: 6px;
-	background: var(--csis-surface-subtle);
-}
-
-.csis-product-form__twodaytable-row {
-	display: grid;
-	grid-template-columns: minmax(160px, 1.3fr) repeat(4, minmax(110px, 1fr)) auto;
-	gap: 10px;
-	align-items: end;
-	padding: 8px;
-	border: 1px solid var(--csis-border);
-	border-radius: 6px;
-	background: var(--csis-surface-subtle);
-}
-
-.csis-product-form__temperaturetable-area,
-.csis-product-form__temperaturetable-temp {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	min-width: 0;
-}
-
-.csis-product-form__twodaytable-area,
-.csis-product-form__twodaytable-temp {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	min-width: 0;
-}
-
 .csis-product-form__temperaturetable-label {
 	font-size: 11px;
 	font-weight: 500;
 	color: var(--csis-text-muted);
 }
 
-.csis-product-form__temperaturetable-select,
-.csis-product-form__temperaturetable-number {
-	width: 100%;
-	padding: 7px 10px;
-	border: 1px solid var(--csis-border);
-	border-radius: 5px;
-	background: var(--csis-surface);
-	color: var(--csis-text);
-	font-size: 13px;
-	line-height: 1.35;
-}
-
-.csis-product-form__temperaturetable-row-actions {
-	display: flex;
-	align-items: center;
-	justify-content: flex-end;
-}
-
-.csis-product-form__temperaturetable-remove,
 .csis-product-form__temperaturetable-add {
 	display: inline-flex;
 	align-items: center;
@@ -1007,23 +893,11 @@
 	cursor: pointer;
 }
 
-.csis-product-form__temperaturetable-remove {
-	width: 28px;
-	height: 28px;
-	font-size: 14px;
-	line-height: 1;
-}
-
 .csis-product-form__temperaturetable-add {
 	height: 30px;
 	padding: 0 10px;
 	font-size: 11px;
 	font-weight: 600;
-}
-
-.csis-product-form__temperaturetable-actions {
-	display: flex;
-	justify-content: flex-start;
 }
 
 .csis-product-form__driver-card-header {
@@ -1149,28 +1023,8 @@
 		align-items: stretch;
 	}
 
-	.csis-product-form__temperaturetable-row {
-		grid-template-columns: 1fr;
-	}
-
-	.csis-product-form__twodaytable-row {
-		grid-template-columns: 1fr;
-	}
-
 	.csis-product-form__dailyentry-grid {
 		grid-template-columns: 1fr;
-	}
-
-	.csis-product-form__temperaturetable-header {
-		display: none;
-	}
-
-	.csis-product-form__twodaytable-header {
-		display: none;
-	}
-
-	.csis-product-form__temperaturetable-row-actions {
-		justify-content: flex-start;
 	}
 }
 
@@ -1443,8 +1297,7 @@
 }
 
 .csis-product-form__field select option,
-.csis-product-form__monthyear select option,
-.csis-product-form__temperaturetable-select option {
+.csis-product-form__monthyear select option {
 	padding: 8px 12px;
 	line-height: 1.4;
 }
@@ -1743,7 +1596,6 @@
 	font-size: 12px;
 }
 
-.csis-product-form__temperaturetable-shell,
 .csis-product-form__dailyentries-shell {
 	gap: 12px;
 	padding: 0;
@@ -1751,43 +1603,12 @@
 	background: transparent;
 }
 
-.csis-product-form__temperaturetable-header,
-.csis-product-form__twodaytable-header {
-	padding: 0 14px;
-	font-size: 12px;
-}
-
-.csis-product-form__temperaturetable-row,
 .csis-product-form__dailyentry-card,
 .csis-product-form__driver-card {
 	padding: 16px;
 	border-color: var(--csis-border);
 	border-radius: var(--border-radius-container, 10px);
 	background: var(--csis-surface-subtle);
-}
-
-.csis-product-form__twodaytable-header {
-	display: none;
-}
-
-.csis-product-form__twodaytable-row {
-	position: relative;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 14px;
-	padding: 16px;
-	border-color: var(--csis-border);
-	border-radius: var(--border-radius-container, 10px);
-	background: var(--csis-surface-subtle);
-}
-
-.csis-product-form__twodaytable-area {
-	grid-column: 1 / -1;
-}
-
-.csis-product-form__twodaytable-row .csis-product-form__temperaturetable-row-actions {
-	position: absolute;
-	top: 10px;
-	right: 10px;
 }
 
 .csis-product-form__temperaturetable-label,
@@ -1797,8 +1618,6 @@
 	color: var(--csis-text);
 }
 
-.csis-product-form__temperaturetable-select,
-.csis-product-form__temperaturetable-number,
 .csis-product-form__dailyentry-field input,
 .csis-product-form__dailyentry-field textarea,
 .csis-product-form__driver-description {
@@ -1814,22 +1633,11 @@
 	line-height: 1.4;
 }
 
-.csis-product-form__temperaturetable-select {
-	height: 36px;
-	min-height: 36px;
-	padding-block: 0;
-	padding-inline-start: 14px;
-	padding-inline-end: 42px !important;
-	line-height: normal;
-}
-
 .csis-product-form__dailyentry-field textarea,
 .csis-product-form__driver-description {
 	min-height: 96px;
 }
 
-.csis-product-form__temperaturetable-select:focus-visible,
-.csis-product-form__temperaturetable-number:focus-visible,
 .csis-product-form__dailyentry-field input:focus-visible,
 .csis-product-form__dailyentry-field textarea:focus-visible,
 .csis-product-form__driver-description:focus-visible {
@@ -1853,7 +1661,6 @@
 	background: var(--color-background-hover, var(--csis-surface-subtle));
 }
 
-.csis-product-form__temperaturetable-remove,
 .csis-product-form__driver-remove,
 .csis-product-form__tag-remove {
 	width: 32px;
@@ -1863,21 +1670,17 @@
 	font-size: 18px;
 }
 
-.csis-product-form__temperaturetable-remove:hover,
 .csis-product-form__driver-remove:hover,
 .csis-product-form__tag-remove:hover {
 	background: var(--color-background-hover, rgba(0, 0, 0, 0.08));
 }
 
 .csis-product-form__driverlist-values,
-.csis-product-form__temperaturetable-values,
-.csis-product-form__twodaytable-values,
 .csis-product-form__dailyentries-values {
 	gap: 12px;
 }
 
 .csis-product-form__driverlist-empty,
-.csis-product-form__temperaturetable-empty,
 .csis-product-form__dailyentries-empty {
 	padding: 12px 14px;
 	border: 1px dashed var(--csis-border);
@@ -1977,10 +1780,8 @@
 	}
 
 	.csis-product-form__taglist-entry,
-	.csis-product-form__driverlist-entry,
-	.csis-product-form__temperaturetable-row,
-	.csis-product-form__twodaytable-row,
-	.csis-product-form__dailyentry-grid {
+.csis-product-form__driverlist-entry,
+.csis-product-form__dailyentry-grid {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
@@ -1988,15 +1789,6 @@
 	.csis-product-form__driverlist-entry {
 		flex-direction: column;
 		align-items: stretch;
-	}
-
-	.csis-product-form__temperaturetable-header {
-		display: none;
-	}
-
-	.csis-product-form__twodaytable-temp,
-	.csis-product-form__twodaytable-area {
-		grid-column: 1;
 	}
 }
 

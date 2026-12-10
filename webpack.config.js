@@ -5,5 +5,7 @@ module.exports = {
 	...baseConfig,
 	entry: {
 		init: path.resolve(path.join('src', 'init.js')),
+		// Loaded on every page; hides the OIDC button on the login screen.
+		'login-screen': path.resolve(path.join('src', 'login-screen.js')),
 	},
 }

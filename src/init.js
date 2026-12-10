@@ -582,7 +582,6 @@ function registerEntries() {
 		}))
 		window.__csisProductsRegistered = true
 		decorateProductMenuEntries()
-		console.info('[csis_products] New menu entries registered')
 	} catch (error) {
 		window.__csisProductsRegistered = false
 		console.error('[csis_products] Failed to register New menu entries', error)

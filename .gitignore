@@ -1,2 +1,17 @@
-node_modules/
+# Dependencies
+/node_modules/
+/vendor/
+
+# Tool caches and logs
+.php-cs-fixer.cache
+.eslintcache
 npm-debug.log*
+
+# Local scratch files: never commit template probes or test output
+/tmp_*
+*.local.*
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
