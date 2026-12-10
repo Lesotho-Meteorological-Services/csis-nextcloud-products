@@ -32,7 +32,12 @@ export default [
 		languageOptions: { sourceType: 'commonjs', globals: globals.node },
 	},
 	{
-		files: ['tests/js/**/*.mjs', 'eslint.config.mjs'],
+		files: ['eslint.config.mjs'],
 		languageOptions: { sourceType: 'module', globals: globals.node },
+	},
+	{
+		// Tests run in Node with a jsdom window installed on globalThis.
+		files: ['tests/js/**/*.mjs'],
+		languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
 	},
 ]
