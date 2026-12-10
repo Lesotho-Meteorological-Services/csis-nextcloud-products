@@ -1,0 +1,32 @@
+{
+  "useTabs": true,
+  "tabWidth": 4,
+  "semi": false,
+  "singleQuote": true,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "printWidth": 120,
+  "overrides": [
+    {
+      "files": [
+        "*.md",
+        "*.yml",
+        "*.yaml"
+      ],
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2,
+        "proseWrap": "preserve"
+      }
+    },
+    {
+      "files": [
+        "*.json"
+      ],
+      "options": {
+        "useTabs": false,
+        "tabWidth": 2
+      }
+    }
+  ]
+}

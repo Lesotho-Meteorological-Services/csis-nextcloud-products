@@ -1,0 +1,11 @@
+# Build output and dependencies
+js/
+node_modules/
+vendor/
+package-lock.json
+composer.lock
+
+# Binary and third-party resources
+resources/
+img/
+LICENSE

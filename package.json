@@ -4,16 +4,34 @@
   "scripts": {
     "build": "webpack --node-env production",
     "dev": "webpack --node-env development",
-    "watch": "webpack --node-env development --watch"
+    "watch": "webpack --node-env development --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check"
   },
   "dependencies": {
-    "@nextcloud/files": "^3.0.0",
-    "@nextcloud/dialogs": "^7.0.0",
-    "@nextcloud/axios": "^2.0.0"
+    "@nextcloud/axios": "2.5.2",
+    "@nextcloud/dialogs": "7.3.0",
+    "@nextcloud/files": "3.12.2",
+    "@nextcloud/l10n": "3.4.1",
+    "@nextcloud/router": "3.1.0"
   },
   "devDependencies": {
-    "@nextcloud/webpack-vue-config": "^7.0.0",
-    "webpack": "^5.0.0",
-    "webpack-cli": "^6.0.1"
+    "@eslint/js": "9.39.5",
+    "@nextcloud/webpack-vue-config": "7.0.2",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "jsdom": "26.1.0",
+    "prettier": "3.10.2",
+    "webpack": "5.105.4",
+    "webpack-cli": "6.0.1"
+  },
+  "description": "Nextcloud app for creating CSIS weather, agromet and climate product documents from templates and opening them in ONLYOFFICE.",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22 <23",
+    "npm": ">=10"
   }
 }
