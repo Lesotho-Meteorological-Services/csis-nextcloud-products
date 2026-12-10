@@ -1208,6 +1208,16 @@
 	height: 46px;
 }
 
+.csis-product-form__logo--icon {
+	display: block;
+}
+
+.csis-product-form__logo--icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
 .csis-product-form__eyebrow,
 .csis-product-form__header h2,
 .csis-product-form__intro {

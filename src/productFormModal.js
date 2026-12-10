@@ -7,6 +7,7 @@ import {
 	refreshStationGrid,
 	validateStationGridValue,
 } from './stationGrid.js'
+import { PRODUCT_CATEGORY_ICONS } from './productIcons.js'
 
 const LMS_LOGO_PATH = generateFilePath('csis_products', 'img', 'LMS_Logo.jpg')
 
@@ -1524,6 +1525,17 @@ function updateConditionalFields(overlay) {
 	}
 }
 
+// The form carries the icon of its New menu entry (weather, agromet or
+// climate). Unknown categories fall back to the LMS logo.
+function createFormLogoMarkup(category) {
+	const icon = PRODUCT_CATEGORY_ICONS[category]
+	if (icon) {
+		return `<span class="csis-product-form__logo csis-product-form__logo--icon" aria-hidden="true">${icon}</span>`
+	}
+
+	return `<img class="csis-product-form__logo" src="${escapeHtml(LMS_LOGO_PATH)}" alt="Lesotho Meteorological Services logo">`
+}
+
 export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 	const definition = enhanceDefinition(rawDefinition)
 	const previouslyFocusedElement = document.activeElement
@@ -1548,7 +1560,7 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 						</button>
 					</div>
 					<div class="csis-product-form__brand">
-						<img class="csis-product-form__logo" src="${escapeHtml(LMS_LOGO_PATH)}" alt="Lesotho Meteorological Services logo">
+						${createFormLogoMarkup(definition.category)}
 						<p class="csis-product-form__eyebrow">Lesotho Meteorological Services</p>
 						<h2 id="csis-product-form-title">${escapeHtml(definition.label)}</h2>
 						<p class="csis-product-form__intro">${escapeHtml(definition.subtitle || 'Complete the required fields before generating the DOCX template.')}</p>
