@@ -17,9 +17,7 @@ const TEMPERATURE_MIN = -10
 const TEMPERATURE_MAX = 50
 
 const COLUMN_SETS = {
-	temperaturetable: [
-		{ key: 'temperature', label: 'Max (°C)', title: 'Expected maximum temperature' },
-	],
+	temperaturetable: [{ key: 'temperature', label: 'Max (°C)', title: 'Expected maximum temperature' }],
 	twodaytemperaturetable: [
 		{ key: 'max_this_afternoon', label: 'Max', group: 'Today', title: 'Maximum this afternoon' },
 		{ key: 'min_tonight', label: 'Min', group: 'Today', title: 'Minimum tonight' },
@@ -34,7 +32,7 @@ function escapeHtml(value) {
 		.replaceAll('<', '&lt;')
 		.replaceAll('>', '&gt;')
 		.replaceAll('"', '&quot;')
-		.replaceAll('\'', '&#039;')
+		.replaceAll("'", '&#039;')
 }
 
 function getColumns(type) {
@@ -49,7 +47,9 @@ function getStations(field) {
 
 // Accepts the typographic minus (−) and en dash that forecasters may paste from documents.
 function cellValue(input) {
-	return String(input?.value ?? '').trim().replace(/^[\u2212\u2013]/, '-')
+	return String(input?.value ?? '')
+		.trim()
+		.replace(/^[\u2212\u2013]/, '-')
 }
 
 function isNumericTemperature(value) {
@@ -70,9 +70,13 @@ function createHeaderMarkup(columns) {
 	`
 
 	if (!hasGroups) {
-		return `<tr>${toggleCell}${columns.map((column) => `
+		return `<tr>${toggleCell}${columns
+			.map(
+				(column) => `
 			<th scope="col" class="csis-stations__col-value" title="${escapeHtml(column.title)}">${escapeHtml(column.label)}</th>
-		`).join('')}</tr>`
+		`,
+			)
+			.join('')}</tr>`
 	}
 
 	const groups = []
@@ -91,9 +95,13 @@ function createHeaderMarkup(columns) {
 			${groups.map((group) => `<th scope="colgroup" colspan="${group.span}" class="csis-stations__col-group">${escapeHtml(group.name)} (°C)</th>`).join('')}
 		</tr>
 		<tr>
-			${columns.map((column) => `
+			${columns
+				.map(
+					(column) => `
 				<th scope="col" class="csis-stations__col-value" title="${escapeHtml(column.title)}">${escapeHtml(column.label)}</th>
-			`).join('')}
+			`,
+				)
+				.join('')}
 		</tr>
 	`
 }
@@ -114,7 +122,9 @@ function createRowMarkup(station, index, columns) {
 			<th scope="row" class="csis-stations__col-station">
 				<label for="${inputId(columns[0].key)}">${escapeHtml(station)}</label>
 			</th>
-			${columns.map((column) => `
+			${columns
+				.map(
+					(column) => `
 				<td class="csis-stations__col-value">
 					<input
 						id="${inputId(column.key)}"
@@ -128,7 +138,9 @@ function createRowMarkup(station, index, columns) {
 						aria-label="${escapeHtml(station)}: ${escapeHtml(column.title)} (°C)"
 					>
 				</td>
-			`).join('')}
+			`,
+				)
+				.join('')}
 		</tr>
 	`
 }
@@ -232,7 +244,9 @@ function loadExcluded(wrapper) {
 }
 
 function saveExcluded(wrapper) {
-	const excluded = getRows(wrapper).filter((row) => !isIncluded(row)).map((row) => row.dataset.station)
+	const excluded = getRows(wrapper)
+		.filter((row) => !isIncluded(row))
+		.map((row) => row.dataset.station)
 	try {
 		if (excluded.length === 0) {
 			window.localStorage.removeItem(storageKey(wrapper))
@@ -292,8 +306,9 @@ export function refreshStationGrid(wrapper, { flagMissing = false } = {}) {
 
 	const summary = wrapper.querySelector('[data-stationgrid-summary]')
 	if (summary) {
-		summary.innerHTML = `<strong>${filled.length}</strong> of ${included.length} station${included.length === 1 ? '' : 's'} filled`
-			+ (excludedCount > 0 ? ` <span class="csis-stations__summary-muted">· ${excludedCount} excluded</span>` : '')
+		summary.innerHTML =
+			`<strong>${filled.length}</strong> of ${included.length} station${included.length === 1 ? '' : 's'} filled` +
+			(excludedCount > 0 ? ` <span class="csis-stations__summary-muted">· ${excludedCount} excluded</span>` : '')
 	}
 
 	const toggleAll = wrapper.querySelector('[data-stationgrid-toggle-all]')
@@ -310,7 +325,9 @@ export function refreshStationGrid(wrapper, { flagMissing = false } = {}) {
 
 	const clear = wrapper.querySelector('[data-stationgrid-action="clear"]')
 	if (clear) {
-		clear.disabled = !Array.from(wrapper.querySelectorAll('[data-stationgrid-input]')).some((input) => input.value.trim() !== '')
+		clear.disabled = !Array.from(wrapper.querySelectorAll('[data-stationgrid-input]')).some(
+			(input) => input.value.trim() !== '',
+		)
 	}
 }
 
@@ -318,7 +335,9 @@ function focusSibling(wrapper, input, direction) {
 	const key = input.dataset.key
 	const rows = getRows(wrapper).filter(isIncluded)
 	const currentIndex = rows.indexOf(input.closest('[data-stationgrid-row]'))
-	const target = rows[currentIndex + direction]?.querySelector(`[data-stationgrid-input][data-key="${CSS.escape(key)}"]`)
+	const target = rows[currentIndex + direction]?.querySelector(
+		`[data-stationgrid-input][data-key="${CSS.escape(key)}"]`,
+	)
 	if (target instanceof HTMLInputElement) {
 		target.focus()
 		target.select()

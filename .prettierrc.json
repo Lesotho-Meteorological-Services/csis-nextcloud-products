@@ -8,11 +8,7 @@
   "printWidth": 120,
   "overrides": [
     {
-      "files": [
-        "*.md",
-        "*.yml",
-        "*.yaml"
-      ],
+      "files": ["*.md", "*.yml", "*.yaml"],
       "options": {
         "useTabs": false,
         "tabWidth": 2,
@@ -20,9 +16,7 @@
       }
     },
     {
-      "files": [
-        "*.json"
-      ],
+      "files": ["*.json"],
       "options": {
         "useTabs": false,
         "tabWidth": 2

@@ -77,12 +77,14 @@ const SEASON_REVIEW_PERIODS = {
 }
 
 function mapSectionFields(section, fieldMap) {
-	return (section.fields || []).map((field) => {
-		if (typeof field === 'string') {
-			return fieldMap.get(field)
-		}
-		return field
-	}).filter(Boolean)
+	return (section.fields || [])
+		.map((field) => {
+			if (typeof field === 'string') {
+				return fieldMap.get(field)
+			}
+			return field
+		})
+		.filter(Boolean)
 }
 
 function parseForecastYearValue(value) {
@@ -116,9 +118,12 @@ function resolveSeasonAutofillRange(season, forecastYearValue) {
 		return null
 	}
 
-	const baseYear = parsedYears.startYear === parsedYears.endYear
-		? Number(parsedYears.startYear)
-		: Number(seasonConfig.startMonth) >= 10 ? Number(parsedYears.startYear) : Number(parsedYears.endYear)
+	const baseYear =
+		parsedYears.startYear === parsedYears.endYear
+			? Number(parsedYears.startYear)
+			: Number(seasonConfig.startMonth) >= 10
+				? Number(parsedYears.startYear)
+				: Number(parsedYears.endYear)
 
 	return {
 		startYear: String(baseYear + seasonConfig.startYearOffset),
@@ -235,23 +240,14 @@ function enhanceDefinition(definition) {
 				title: 'Period and metadata',
 				description: 'Define the bulletin and reporting period.',
 				layout: 'grid',
-				fields: pickFields([
-					'period_start',
-					'period_end',
-					'season',
-					'bulletin_number',
-					'issue_date',
-				]),
+				fields: pickFields(['period_start', 'period_end', 'season', 'bulletin_number', 'issue_date']),
 			},
 			{
 				id: 'review-period',
 				title: 'Review period',
 				description: 'Set the observation window covered by this bulletin.',
 				layout: 'grid',
-				fields: pickFields([
-					'review_period_start',
-					'review_period_end',
-				]),
+				fields: pickFields(['review_period_start', 'review_period_end']),
 			},
 			{
 				id: 'highlights',
@@ -286,7 +282,15 @@ function createFieldMarkup(field) {
 		? `data-show-when-field="${escapeHtml(field.showWhen.name)}" data-show-when-value="${escapeHtml(field.showWhen.equals)}"`
 		: ''
 
-	if (field.type === 'textarea' || field.type === 'taglist' || field.type === 'multiselect' || field.type === 'segmented' || field.type === 'driverlist' || STATION_GRID_TYPES.has(field.type) || field.type === 'dailyentries') {
+	if (
+		field.type === 'textarea' ||
+		field.type === 'taglist' ||
+		field.type === 'multiselect' ||
+		field.type === 'segmented' ||
+		field.type === 'driverlist' ||
+		STATION_GRID_TYPES.has(field.type) ||
+		field.type === 'dailyentries'
+	) {
 		fieldClasses.push('csis-product-form__field--full')
 	}
 
@@ -307,9 +311,13 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'select') {
-		const options = (field.options || []).map((option) => `
+		const options = (field.options || [])
+			.map(
+				(option) => `
 			<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>
-		`).join('')
+		`,
+			)
+			.join('')
 		const customOption = field.allowCustom
 			? `<option value="${CUSTOM_SELECT_VALUE}">${escapeHtml(field.customOptionLabel || 'Add custom value')}</option>`
 			: ''
@@ -344,7 +352,9 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'segmented') {
-		const options = (field.options || []).map((option, index) => `
+		const options = (field.options || [])
+			.map(
+				(option, index) => `
 			<label class="csis-product-form__segment">
 				<input
 					type="radio"
@@ -354,7 +364,9 @@ function createFieldMarkup(field) {
 				>
 				<span>${escapeHtml(option.label)}</span>
 			</label>
-		`).join('')
+		`,
+			)
+			.join('')
 
 		return `
 			<fieldset class="${fieldClasses.join(' ')} csis-product-form__fieldset" data-field="${escapeHtml(field.name)}">
@@ -369,12 +381,20 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'monthyear') {
-		const monthOptions = (field.monthOptions || []).map((option) => `
+		const monthOptions = (field.monthOptions || [])
+			.map(
+				(option) => `
 			<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>
-		`).join('')
-		const yearOptions = (field.yearOptions || []).map((option) => `
+		`,
+			)
+			.join('')
+		const yearOptions = (field.yearOptions || [])
+			.map(
+				(option) => `
 			<option value="${escapeHtml(option.value)}">${escapeHtml(option.label)}</option>
-		`).join('')
+		`,
+			)
+			.join('')
 
 		return `
 			<fieldset class="${fieldClasses.join(' ')} csis-product-form__fieldset" data-field="${escapeHtml(field.name)}" data-monthyear-field="${escapeHtml(field.name)}">
@@ -402,7 +422,9 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'multiselect') {
-		const options = (field.options || []).map((option) => `
+		const options = (field.options || [])
+			.map(
+				(option) => `
 			<li class="csis-product-form__option-item" data-multiselect-item>
 				<button
 					type="button"
@@ -416,7 +438,9 @@ function createFieldMarkup(field) {
 					<span class="csis-product-form__option-check" aria-hidden="true">Selected</span>
 				</button>
 			</li>
-		`).join('')
+		`,
+			)
+			.join('')
 
 		return `
 			<fieldset
@@ -467,7 +491,9 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'taglist') {
-		const optionsMarkup = (field.options || []).map((option) => `
+		const optionsMarkup = (field.options || [])
+			.map(
+				(option) => `
 			<button
 				type="button"
 				class="csis-product-form__taglist-option"
@@ -476,7 +502,9 @@ function createFieldMarkup(field) {
 			>
 				${escapeHtml(option.label)}
 			</button>
-		`).join('')
+		`,
+			)
+			.join('')
 
 		return `
 			<fieldset
@@ -501,14 +529,18 @@ function createFieldMarkup(field) {
 								Add
 							</button>
 						</div>
-						${optionsMarkup !== '' ? `
+						${
+							optionsMarkup !== ''
+								? `
 							<div class="csis-product-form__suggestions">
 								<p class="csis-product-form__suggestions-label">Suggested</p>
 								<div class="csis-product-form__taglist-options" data-taglist-options>
 									${optionsMarkup}
 								</div>
 							</div>
-						` : ''}
+						`
+								: ''
+						}
 					</div>
 				</div>
 				${helpText}
@@ -518,10 +550,13 @@ function createFieldMarkup(field) {
 	}
 
 	if (field.type === 'driverlist') {
-		const driverDescriptionPlaceholder = field.driverDescriptionPlaceholder || 'Add description for selected climate driver'
+		const driverDescriptionPlaceholder =
+			field.driverDescriptionPlaceholder || 'Add description for selected climate driver'
 		const driverDescriptionLabel = field.driverDescriptionLabel || 'Description'
 		const emptyText = field.emptyText || 'No climate drivers added yet.'
-		const optionsMarkup = (field.options || []).map((option) => `
+		const optionsMarkup = (field.options || [])
+			.map(
+				(option) => `
 			<button
 				type="button"
 				class="csis-product-form__driver-option"
@@ -530,7 +565,9 @@ function createFieldMarkup(field) {
 			>
 				${escapeHtml(option.label)}
 			</button>
-		`).join('')
+		`,
+			)
+			.join('')
 
 		return `
 			<fieldset
@@ -554,11 +591,15 @@ function createFieldMarkup(field) {
 								Add
 							</button>
 						</div>
-						${optionsMarkup !== '' ? `
+						${
+							optionsMarkup !== ''
+								? `
 							<div class="csis-product-form__driverlist-options" data-driverlist-options>
 								${optionsMarkup}
 							</div>
-						` : ''}
+						`
+								: ''
+						}
 				</div>
 				</div>
 				<input type="hidden" data-driver-description-placeholder value="${escapeHtml(driverDescriptionPlaceholder)}">
@@ -587,11 +628,15 @@ function createFieldMarkup(field) {
 				<legend class="csis-product-form__label">${escapeHtml(field.label)} ${requiredMarker}</legend>
 				<div class="csis-product-form__dailyentries-shell">
 					<div class="csis-product-form__dailyentries-values" data-dailyentries-values></div>
-					${lockRows ? '' : `<div class="csis-product-form__dailyentries-actions">
+					${
+						lockRows
+							? ''
+							: `<div class="csis-product-form__dailyentries-actions">
 						<button type="button" class="csis-product-form__temperaturetable-add" data-dailyentries-add>
 							Add day
 						</button>
-					</div>`}
+					</div>`
+					}
 				</div>
 				<input type="hidden" data-dailyentries-empty-text value="${escapeHtml(field.emptyText || 'No daily forecast entries added yet.')}">
 				${helpText}
@@ -600,7 +645,7 @@ function createFieldMarkup(field) {
 		`
 	}
 
-		return `
+	return `
 			<label class="${fieldClasses.join(' ')}" data-field="${escapeHtml(field.name)}" ${conditionalAttributes}>
 				<span class="csis-product-form__label">${escapeHtml(field.label)} ${requiredMarker}</span>
 				<input
@@ -674,9 +719,10 @@ function validateField(field, value) {
 				return `One or more ${field.label.toLowerCase()} rows are invalid.`
 			}
 
-			const hasAnyValue = String(entry.date || '').trim() !== ''
-				|| String(entry.daily_description || '').trim() !== ''
-				|| String(entry.wind_description || '').trim() !== ''
+			const hasAnyValue =
+				String(entry.date || '').trim() !== '' ||
+				String(entry.daily_description || '').trim() !== '' ||
+				String(entry.wind_description || '').trim() !== ''
 			if (!hasAnyValue) {
 				continue
 			}
@@ -685,7 +731,10 @@ function validateField(field, value) {
 			if (!/^\d{4}-\d{2}-\d{2}$/.test(String(entry.date || '').trim())) {
 				return `Each ${field.label.toLowerCase()} row must include a valid date.`
 			}
-			if (String(entry.daily_description || '').trim() === '' || String(entry.wind_description || '').trim() === '') {
+			if (
+				String(entry.daily_description || '').trim() === '' ||
+				String(entry.wind_description || '').trim() === ''
+			) {
 				return `Each ${field.label.toLowerCase()} row must include both forecast and wind text.`
 			}
 		}
@@ -710,7 +759,11 @@ function validateField(field, value) {
 		return `${field.label} must be a valid date.`
 	}
 
-	if (normalized !== '' && field.type === 'time' && !/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(normalizeTimeValue(normalized))) {
+	if (
+		normalized !== '' &&
+		field.type === 'time' &&
+		!/^(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(normalizeTimeValue(normalized))
+	) {
 		return `${field.label} must be a valid time in HH:mm:ss format.`
 	}
 
@@ -763,9 +816,9 @@ function updateSelectCustomState(wrapper) {
 }
 
 function initializeCustomSelectFields(overlay) {
-	const wrappers = Array.from(overlay.querySelectorAll('[data-field]')).filter((wrapper) => (
-		wrapper.querySelector('select[data-select-custom-enabled="true"]')
-	))
+	const wrappers = Array.from(overlay.querySelectorAll('[data-field]')).filter((wrapper) =>
+		wrapper.querySelector('select[data-select-custom-enabled="true"]'),
+	)
 
 	for (const wrapper of wrappers) {
 		const select = wrapper.querySelector('select[data-select-custom-enabled="true"]')
@@ -798,13 +851,18 @@ function renderSummaryMarkup(values, placeholder = 'Select options') {
 	}
 
 	const visibleValues = values.slice(0, 2)
-	const chips = visibleValues.map((value) => `
+	const chips = visibleValues
+		.map(
+			(value) => `
 		<span class="csis-product-form__chip">${escapeHtml(value)}</span>
-	`).join('')
+	`,
+		)
+		.join('')
 	const remainingCount = values.length - visibleValues.length
-	const moreChip = remainingCount > 0
-		? `<span class="csis-product-form__chip csis-product-form__chip--muted">+${remainingCount} more</span>`
-		: ''
+	const moreChip =
+		remainingCount > 0
+			? `<span class="csis-product-form__chip csis-product-form__chip--muted">+${remainingCount} more</span>`
+			: ''
 
 	return `<span class="csis-product-form__chip-list">${chips}${moreChip}</span>`
 }
@@ -955,11 +1013,14 @@ function initializeMultiselectFields(overlay) {
 			option.addEventListener('keydown', (event) => {
 				if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 					event.preventDefault()
-					const visibleOptions = options.filter((candidate) => !candidate.closest('[data-multiselect-item]')?.hidden)
+					const visibleOptions = options.filter(
+						(candidate) => !candidate.closest('[data-multiselect-item]')?.hidden,
+					)
 					const currentIndex = visibleOptions.indexOf(option)
-					const nextIndex = event.key === 'ArrowDown'
-						? Math.min(currentIndex + 1, visibleOptions.length - 1)
-						: Math.max(currentIndex - 1, 0)
+					const nextIndex =
+						event.key === 'ArrowDown'
+							? Math.min(currentIndex + 1, visibleOptions.length - 1)
+							: Math.max(currentIndex - 1, 0)
 					visibleOptions[nextIndex]?.focus()
 				}
 
@@ -978,7 +1039,9 @@ function initializeMultiselectFields(overlay) {
 }
 
 function normalizeTagValue(value) {
-	return String(value || '').trim().replace(/\s+/g, ' ')
+	return String(value || '')
+		.trim()
+		.replace(/\s+/g, ' ')
 }
 
 function getTaglistValues(wrapper) {
@@ -1001,14 +1064,18 @@ function renderTaglist(wrapper, values) {
 		return
 	}
 
-	container.innerHTML = values.map((value) => `
+	container.innerHTML = values
+		.map(
+			(value) => `
 		<span class="csis-product-form__tag" data-taglist-value="${escapeHtml(value)}">
 			<span class="csis-product-form__tag-text">${escapeHtml(value)}</span>
 			<button type="button" class="csis-product-form__tag-remove" data-taglist-remove aria-label="Remove ${escapeHtml(value)}">
 				&times;
 			</button>
 		</span>
-	`).join('')
+	`,
+		)
+		.join('')
 	wrapper.classList.add('has-selection')
 	updateTaglistOptions(wrapper)
 }
@@ -1108,16 +1175,20 @@ function initializeTaglistFields(overlay) {
 }
 
 function normalizeDriverName(value) {
-	return String(value || '').trim().replace(/\s+/g, ' ')
+	return String(value || '')
+		.trim()
+		.replace(/\s+/g, ' ')
 }
 
 function getDriverValues(wrapper) {
-	return Array.from(wrapper.querySelectorAll('[data-driverlist-item]')).map((item) => ({
-		name: item.dataset.driverName || '',
-		description: String(item.querySelector('[data-driver-description]')?.value ?? '')
-			.replaceAll('\r\n', '\n')
-			.trim(),
-	})).filter((driver) => driver.name !== '')
+	return Array.from(wrapper.querySelectorAll('[data-driverlist-item]'))
+		.map((item) => ({
+			name: item.dataset.driverName || '',
+			description: String(item.querySelector('[data-driver-description]')?.value ?? '')
+				.replaceAll('\r\n', '\n')
+				.trim(),
+		}))
+		.filter((driver) => driver.name !== '')
 }
 
 function updateDriverOptions(wrapper) {
@@ -1138,12 +1209,13 @@ function renderDriverList(wrapper, drivers) {
 		return
 	}
 
-	const driverDescriptionPlaceholder = wrapper.querySelector('[data-driver-description-placeholder]')?.getAttribute('value')
-		|| 'Add description for selected climate driver'
-	const driverDescriptionLabel = wrapper.querySelector('[data-driver-description-label]')?.getAttribute('value')
-		|| 'Description'
-	const emptyText = wrapper.querySelector('[data-driver-empty-text]')?.getAttribute('value')
-		|| 'No climate drivers added yet.'
+	const driverDescriptionPlaceholder =
+		wrapper.querySelector('[data-driver-description-placeholder]')?.getAttribute('value') ||
+		'Add description for selected climate driver'
+	const driverDescriptionLabel =
+		wrapper.querySelector('[data-driver-description-label]')?.getAttribute('value') || 'Description'
+	const emptyText =
+		wrapper.querySelector('[data-driver-empty-text]')?.getAttribute('value') || 'No climate drivers added yet.'
 
 	if (drivers.length === 0) {
 		container.innerHTML = `<p class="csis-product-form__driverlist-empty">${escapeHtml(emptyText)}</p>`
@@ -1151,7 +1223,9 @@ function renderDriverList(wrapper, drivers) {
 		return
 	}
 
-	container.innerHTML = drivers.map((driver) => `
+	container.innerHTML = drivers
+		.map(
+			(driver) => `
 		<div class="csis-product-form__driver-card" data-driverlist-item data-driver-name="${escapeHtml(driver.name)}">
 			<div class="csis-product-form__driver-card-header">
 				<span class="csis-product-form__driver-name">${escapeHtml(driver.name)}</span>
@@ -1169,7 +1243,9 @@ function renderDriverList(wrapper, drivers) {
 				>${escapeHtml(driver.description || '')}</textarea>
 			</label>
 		</div>
-	`).join('')
+	`,
+		)
+		.join('')
 
 	updateDriverOptions(wrapper)
 }
@@ -1256,11 +1332,13 @@ function initializeDriverListFields(overlay) {
 }
 
 function getDailyEntries(wrapper) {
-	return Array.from(wrapper.querySelectorAll('[data-dailyentry-item]')).map((item) => ({
-		date: String(item.querySelector('[data-dailyentry-date]')?.value ?? '').trim(),
-		daily_description: String(item.querySelector('[data-dailyentry-description]')?.value ?? '').trim(),
-		wind_description: String(item.querySelector('[data-dailyentry-wind]')?.value ?? '').trim(),
-	})).filter((entry) => entry.date !== '' || entry.daily_description !== '' || entry.wind_description !== '')
+	return Array.from(wrapper.querySelectorAll('[data-dailyentry-item]'))
+		.map((item) => ({
+			date: String(item.querySelector('[data-dailyentry-date]')?.value ?? '').trim(),
+			daily_description: String(item.querySelector('[data-dailyentry-description]')?.value ?? '').trim(),
+			wind_description: String(item.querySelector('[data-dailyentry-wind]')?.value ?? '').trim(),
+		}))
+		.filter((entry) => entry.date !== '' || entry.daily_description !== '' || entry.wind_description !== '')
 }
 
 function renderDailyEntries(wrapper, entries) {
@@ -1269,8 +1347,9 @@ function renderDailyEntries(wrapper, entries) {
 		return
 	}
 
-	const emptyText = wrapper.querySelector('[data-dailyentries-empty-text]')?.getAttribute('value')
-		|| 'No daily forecast entries added yet.'
+	const emptyText =
+		wrapper.querySelector('[data-dailyentries-empty-text]')?.getAttribute('value') ||
+		'No daily forecast entries added yet.'
 	if (entries.length === 0) {
 		container.innerHTML = `<p class="csis-product-form__dailyentries-empty">${escapeHtml(emptyText)}</p>`
 		return
@@ -1279,13 +1358,19 @@ function renderDailyEntries(wrapper, entries) {
 	const lockRows = wrapper.dataset.lockRows === 'true'
 	const lockDates = wrapper.dataset.lockDates === 'true'
 
-	container.innerHTML = entries.map((entry, index) => `
+	container.innerHTML = entries
+		.map(
+			(entry, index) => `
 		<div class="csis-product-form__dailyentry-card" data-dailyentry-item data-row-index="${index}">
 			<div class="csis-product-form__dailyentry-header">
 				<h4 class="csis-product-form__dailyentry-title">${escapeHtml(formatWeeklyEntryHeading(entry.date))}</h4>
-				${lockRows ? '' : `<button type="button" class="csis-product-form__driver-remove" data-dailyentry-remove aria-label="Remove day ${index + 1}">
+				${
+					lockRows
+						? ''
+						: `<button type="button" class="csis-product-form__driver-remove" data-dailyentry-remove aria-label="Remove day ${index + 1}">
 					&times;
-				</button>`}
+				</button>`
+				}
 			</div>
 			<div class="csis-product-form__dailyentry-grid">
 				<label class="csis-product-form__dailyentry-field">
@@ -1302,7 +1387,9 @@ function renderDailyEntries(wrapper, entries) {
 				</label>
 			</div>
 		</div>
-	`).join('')
+	`,
+		)
+		.join('')
 }
 
 function buildWeeklyEntryDefaults(startValue, endValue) {
@@ -1345,9 +1432,7 @@ function formatWeeklyEntryHeading(dateValue) {
 
 	const day = date.getDate()
 	const paddedDay = String(day).padStart(2, '0')
-	const suffix = (day % 100 >= 11 && day % 100 <= 13)
-		? 'th'
-		: ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th')
+	const suffix = day % 100 >= 11 && day % 100 <= 13 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th'
 
 	return `${date.toLocaleDateString('en-US', { weekday: 'long' })} ${paddedDay}${suffix}`
 }
@@ -1360,9 +1445,10 @@ function initializeDailyEntriesFields(overlay) {
 
 	for (const wrapper of wrappers) {
 		const defaults = wrapper.dataset.defaultRows ? JSON.parse(wrapper.dataset.defaultRows) : []
-		const rows = Array.isArray(defaults) && defaults.length > 0
-			? defaults
-			: [{ date: '', daily_description: '', wind_description: '' }]
+		const rows =
+			Array.isArray(defaults) && defaults.length > 0
+				? defaults
+				: [{ date: '', daily_description: '', wind_description: '' }]
 		renderDailyEntries(wrapper, rows)
 
 		wrapper.addEventListener('click', (event) => {
@@ -1401,15 +1487,23 @@ function updateConditionalFields(overlay) {
 
 		const dependentField = wrapper.dataset.showWhenField || ''
 		const expectedValue = wrapper.dataset.showWhenValue || ''
-		const dependentInput = overlay.querySelector(`[name="${CSS.escape(dependentField)}"]:checked`)
-			|| overlay.querySelector(`[name="${CSS.escape(dependentField)}"]`)
-		const shouldShow = dependentInput instanceof HTMLInputElement || dependentInput instanceof HTMLSelectElement || dependentInput instanceof HTMLTextAreaElement
-			? dependentInput.value === expectedValue
-			: false
+		const dependentInput =
+			overlay.querySelector(`[name="${CSS.escape(dependentField)}"]:checked`) ||
+			overlay.querySelector(`[name="${CSS.escape(dependentField)}"]`)
+		const shouldShow =
+			dependentInput instanceof HTMLInputElement ||
+			dependentInput instanceof HTMLSelectElement ||
+			dependentInput instanceof HTMLTextAreaElement
+				? dependentInput.value === expectedValue
+				: false
 
 		wrapper.hidden = !shouldShow
 		for (const input of wrapper.querySelectorAll('input, select, textarea')) {
-			if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement || input instanceof HTMLTextAreaElement) {
+			if (
+				input instanceof HTMLInputElement ||
+				input instanceof HTMLSelectElement ||
+				input instanceof HTMLTextAreaElement
+			) {
 				input.disabled = !shouldShow
 				if (!shouldShow) {
 					input.value = ''
@@ -1511,9 +1605,13 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			}
 
 			if (event.key === 'Tab') {
-				const focusableElements = Array.from(overlay.querySelectorAll(
-					'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-				)).filter((element) => element instanceof HTMLElement && !element.hidden && element.offsetParent !== null)
+				const focusableElements = Array.from(
+					overlay.querySelectorAll(
+						'button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+					),
+				).filter(
+					(element) => element instanceof HTMLElement && !element.hidden && element.offsetParent !== null,
+				)
 				if (focusableElements.length === 0) {
 					return
 				}
@@ -1532,7 +1630,9 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 
 		document.addEventListener('keydown', onKeyDown)
 		requestAnimationFrame(() => {
-			const firstInput = overlay.querySelector('input:not([readonly]):not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([readonly]):not([disabled])')
+			const firstInput = overlay.querySelector(
+				'input:not([readonly]):not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([readonly]):not([disabled])',
+			)
 			if (firstInput instanceof HTMLElement) {
 				firstInput.focus()
 			} else {
@@ -1618,15 +1718,13 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 					const wrapper = overlay.querySelector(`[data-field="${CSS.escape(field.name)}"]`)
 					const customInput = wrapper?.querySelector('[data-select-custom-input]')
 					const selectedValue = input?.value ?? ''
-					values[field.name] = selectedValue === CUSTOM_SELECT_VALUE
-						? String(customInput?.value ?? '').trim()
-						: selectedValue
+					values[field.name] =
+						selectedValue === CUSTOM_SELECT_VALUE ? String(customInput?.value ?? '').trim() : selectedValue
 					continue
 				}
 
-				values[field.name] = field.type === 'time'
-					? normalizeTimeValue(input?.value ?? '')
-					: input?.value ?? ''
+				values[field.name] =
+					field.type === 'time' ? normalizeTimeValue(input?.value ?? '') : (input?.value ?? '')
 			}
 			return values
 		}
@@ -1634,13 +1732,15 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 		const autofillReviewPeriodFromForecast = () => {
 			const forecastSeasonInput = overlay.querySelector('[name="forecast_season"]')
 			const forecastYearInput = overlay.querySelector('[name="forecast_year"]')
-			if (!(forecastSeasonInput instanceof HTMLSelectElement) || !(forecastYearInput instanceof HTMLSelectElement)) {
+			if (
+				!(forecastSeasonInput instanceof HTMLSelectElement) ||
+				!(forecastYearInput instanceof HTMLSelectElement)
+			) {
 				return
 			}
 
-			const forecastSeason = forecastSeasonInput.value === CUSTOM_SELECT_VALUE
-				? ''
-				: String(forecastSeasonInput.value || '').trim()
+			const forecastSeason =
+				forecastSeasonInput.value === CUSTOM_SELECT_VALUE ? '' : String(forecastSeasonInput.value || '').trim()
 			const seasonConfig = SEASON_REVIEW_PERIODS[forecastSeason]
 			const reviewYears = resolveSeasonAutofillRange(forecastSeason, forecastYearInput.value)
 			if (!seasonConfig || !reviewYears) {
@@ -1664,21 +1764,22 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			isAutofillingReviewPeriod = false
 		}
 
-		const dailyEntryPeriod = definition.type === 'four_day'
-			? {
-				startName: 'four_day_period_start',
-				endName: 'four_day_period_end',
-				durationDays: 4,
-				preserveEntryContent: true,
-			}
-			: definition.type === 'weekly'
+		const dailyEntryPeriod =
+			definition.type === 'four_day'
 				? {
-					startName: 'weekly_period_start',
-					endName: 'weekly_period_end',
-					durationDays: 7,
-					preserveEntryContent: false,
-				}
-				: null
+						startName: 'four_day_period_start',
+						endName: 'four_day_period_end',
+						durationDays: 4,
+						preserveEntryContent: true,
+					}
+				: definition.type === 'weekly'
+					? {
+							startName: 'weekly_period_start',
+							endName: 'weekly_period_end',
+							durationDays: 7,
+							preserveEntryContent: false,
+						}
+					: null
 
 		const autofillForecastDailyEntries = () => {
 			if (!dailyEntryPeriod) {
@@ -1687,8 +1788,8 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 
 			const dailyWrapper = overlay.querySelector('[data-dailyentries-field="daily_entries"]')
 			if (
-				!(dailyWrapper instanceof HTMLElement)
-				|| (dailyWrapper.dataset.userModified === 'true' && !dailyEntryPeriod.preserveEntryContent)
+				!(dailyWrapper instanceof HTMLElement) ||
+				(dailyWrapper.dataset.userModified === 'true' && !dailyEntryPeriod.preserveEntryContent)
 			) {
 				return
 			}
@@ -1704,9 +1805,7 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				return
 			}
 
-			const existingEntries = dailyEntryPeriod.preserveEntryContent
-				? getDailyEntries(dailyWrapper)
-				: []
+			const existingEntries = dailyEntryPeriod.preserveEntryContent ? getDailyEntries(dailyWrapper) : []
 			const nextEntries = defaults.map((entry, index) => ({
 				...entry,
 				daily_description: existingEntries[index]?.daily_description || '',
@@ -1723,7 +1822,11 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 
 			const startInput = overlay.querySelector(`[name="${CSS.escape(dailyEntryPeriod.startName)}"]`)
 			const endInput = overlay.querySelector(`[name="${CSS.escape(dailyEntryPeriod.endName)}"]`)
-			if (!(startInput instanceof HTMLInputElement) || !(endInput instanceof HTMLInputElement) || !/^\d{4}-\d{2}-\d{2}$/.test(startInput.value)) {
+			if (
+				!(startInput instanceof HTMLInputElement) ||
+				!(endInput instanceof HTMLInputElement) ||
+				!/^\d{4}-\d{2}-\d{2}$/.test(startInput.value)
+			) {
 				return
 			}
 
@@ -1768,9 +1871,8 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				}
 			}
 
-			const completionPercent = requiredFields.length > 0
-				? Math.round((completedRequiredFields / requiredFields.length) * 100)
-				: 100
+			const completionPercent =
+				requiredFields.length > 0 ? Math.round((completedRequiredFields / requiredFields.length) * 100) : 100
 			if (progressCount) {
 				progressCount.textContent = `${completedRequiredFields} of ${requiredFields.length} complete`
 			}
@@ -1779,20 +1881,29 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			}
 
 			if (
-				values.review_period_start
-				&& values.review_period_end
-				&& values.review_period_end < values.review_period_start
+				values.review_period_start &&
+				values.review_period_end &&
+				values.review_period_end < values.review_period_start
 			) {
 				const message = 'Review period end must be on or after review period start.'
-				const shouldShow = forceAll || touchedFields.has('review_period_end') || touchedFields.has('review_period_start')
+				const shouldShow =
+					forceAll || touchedFields.has('review_period_end') || touchedFields.has('review_period_start')
 				setFieldError('review_period_end', message, shouldShow)
 				hasErrors = true
 			}
 
 			for (const [startName, endName, message] of [
 				['period_start', 'period_end', 'Period end must be on or after period start.'],
-				['four_day_period_start', 'four_day_period_end', 'Four day outlook end must be on or after outlook start.'],
-				['weekly_period_start', 'weekly_period_end', 'Weekly period end must be on or after weekly period start.'],
+				[
+					'four_day_period_start',
+					'four_day_period_end',
+					'Four day outlook end must be on or after outlook start.',
+				],
+				[
+					'weekly_period_start',
+					'weekly_period_end',
+					'Weekly period end must be on or after weekly period start.',
+				],
 				['today_date', 'tomorrow_date', 'Tomorrow date must be on or after today date.'],
 				['kajeno_date', 'hosane_date', 'Hosane date must be on or after kajeno date.'],
 			]) {
@@ -1806,13 +1917,21 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			if (definition.type === 'morning' && values.forecast_valid_time_mode === '__custom__') {
 				if (!String(values.forecast_valid_time_start || '').trim()) {
 					const shouldShow = forceAll || touchedFields.has('forecast_valid_time_start')
-					setFieldError('forecast_valid_time_start', 'Start time is required for a custom valid time range.', shouldShow)
+					setFieldError(
+						'forecast_valid_time_start',
+						'Start time is required for a custom valid time range.',
+						shouldShow,
+					)
 					hasErrors = true
 				}
 
 				if (!String(values.forecast_valid_time_end || '').trim()) {
 					const shouldShow = forceAll || touchedFields.has('forecast_valid_time_end')
-					setFieldError('forecast_valid_time_end', 'End time is required for a custom valid time range.', shouldShow)
+					setFieldError(
+						'forecast_valid_time_end',
+						'End time is required for a custom valid time range.',
+						shouldShow,
+					)
 					hasErrors = true
 				}
 			}
@@ -1873,9 +1992,10 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 				const wrapper = overlay.querySelector(`[data-dailyentries-field="${CSS.escape(field.name)}"]`)
 				if (wrapper) {
 					wrapper.dataset.defaultRows = JSON.stringify(Array.isArray(field.default) ? field.default : [])
-					const rows = Array.isArray(field.default) && field.default.length > 0
-						? field.default
-						: [{ date: '', daily_description: '', wind_description: '' }]
+					const rows =
+						Array.isArray(field.default) && field.default.length > 0
+							? field.default
+							: [{ date: '', daily_description: '', wind_description: '' }]
 					renderDailyEntries(wrapper, rows)
 				}
 				continue
@@ -1957,7 +2077,10 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			if (fieldName === 'forecast_season' || fieldName === 'forecast_year') {
 				autofillReviewPeriodFromForecast()
 			}
-			if (dailyEntryPeriod && (fieldName === dailyEntryPeriod.startName || fieldName === dailyEntryPeriod.endName)) {
+			if (
+				dailyEntryPeriod &&
+				(fieldName === dailyEntryPeriod.startName || fieldName === dailyEntryPeriod.endName)
+			) {
 				if (fieldName === dailyEntryPeriod.startName) {
 					autofillForecastEndDate()
 				}
@@ -1975,17 +2098,18 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 		overlay.addEventListener('click', (event) => {
 			const fieldWrapper = event.target.closest('[data-field]')
 			const fieldName = fieldWrapper?.getAttribute('data-field')
-			if (fieldName && (
-				event.target.closest('[data-taglist-option]')
-				|| event.target.closest('[data-taglist-add]')
-				|| event.target.closest('[data-taglist-remove]')
-				|| event.target.closest('[data-driver-option]')
-				|| event.target.closest('[data-driverlist-add]')
-				|| event.target.closest('[data-driver-remove]')
-				|| event.target.closest('[data-dailyentries-add]')
-				|| event.target.closest('[data-dailyentry-remove]')
-				|| event.target.closest('[data-multiselect-option]')
-			)) {
+			if (
+				fieldName &&
+				(event.target.closest('[data-taglist-option]') ||
+					event.target.closest('[data-taglist-add]') ||
+					event.target.closest('[data-taglist-remove]') ||
+					event.target.closest('[data-driver-option]') ||
+					event.target.closest('[data-driverlist-add]') ||
+					event.target.closest('[data-driver-remove]') ||
+					event.target.closest('[data-dailyentries-add]') ||
+					event.target.closest('[data-dailyentry-remove]') ||
+					event.target.closest('[data-multiselect-option]'))
+			) {
 				requestAnimationFrame(() => markTouched(fieldName))
 			}
 		})
@@ -2006,8 +2130,13 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 
 			const { values, hasErrors } = validateForm({ forceAll: true })
 			if (hasErrors) {
-				const firstInvalidControl = overlay.querySelector('.csis-product-form__field.has-error .csis-stations__input[aria-invalid="true"]')
-					|| overlay.querySelector('.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button')
+				const firstInvalidControl =
+					overlay.querySelector(
+						'.csis-product-form__field.has-error .csis-stations__input[aria-invalid="true"]',
+					) ||
+					overlay.querySelector(
+						'.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button',
+					)
 				if (firstInvalidControl instanceof HTMLElement) {
 					firstInvalidControl.focus()
 					firstInvalidControl.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -2027,7 +2156,9 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 					setFieldError(fieldName, String(message), true)
 				}
 
-				const firstInvalidControl = overlay.querySelector('.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button')
+				const firstInvalidControl = overlay.querySelector(
+					'.csis-product-form__field.has-error input, .csis-product-form__field.has-error select, .csis-product-form__field.has-error textarea, .csis-product-form__field.has-error button',
+				)
 				if (firstInvalidControl instanceof HTMLElement) {
 					firstInvalidControl.focus()
 					firstInvalidControl.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -2035,9 +2166,9 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 
 				const validationMessage = Object.values(serverErrors)[0]
 				formMessage.textContent = String(
-					validationMessage
-					|| error?.response?.data?.message
-					|| 'The document could not be generated. Review the form and try again.',
+					validationMessage ||
+						error?.response?.data?.message ||
+						'The document could not be generated. Review the form and try again.',
 				)
 				formMessage.hidden = false
 				submitButton.disabled = false
@@ -2049,6 +2180,8 @@ export function showProductFormModal(rawDefinition, { onSubmit = null } = {}) {
 			button?.addEventListener('click', () => close({ cancelled: true }))
 		}
 
-		overlay.querySelector('.csis-product-form__backdrop')?.addEventListener('click', () => close({ cancelled: true }))
+		overlay
+			.querySelector('.csis-product-form__backdrop')
+			?.addEventListener('click', () => close({ cancelled: true }))
 	})
 }

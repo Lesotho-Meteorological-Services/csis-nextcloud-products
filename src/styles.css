@@ -194,7 +194,10 @@
 	background: var(--csis-surface);
 	color: var(--csis-text-muted);
 	cursor: pointer;
-	transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+	transition:
+		border-color 120ms ease,
+		background 120ms ease,
+		color 120ms ease;
 }
 
 .csis-product-form__icon-button:hover {
@@ -358,7 +361,10 @@
 	border-radius: 6px;
 	background: var(--csis-surface);
 	color: var(--csis-text);
-	transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+	transition:
+		border-color 120ms ease,
+		box-shadow 120ms ease,
+		background 120ms ease;
 }
 
 .csis-product-form__field input,
@@ -1042,12 +1048,14 @@
 	height: 16px;
 	transform: translateY(-50%);
 	background-color: var(--color-text-maxcontrast, #667583);
-	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z'/%3E%3C/svg%3E") center / contain no-repeat;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z'/%3E%3C/svg%3E") center / contain no-repeat;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.6 16.6 13.2 12 8.6 7.4 10 6l6 6-6 6z'/%3E%3C/svg%3E")
+		center / contain no-repeat;
 	pointer-events: none;
 }
 
-.csis-products-menu-item--has-submenu[data-csis-products-menu-entry="csis-climate-product"]::after {
+.csis-products-menu-item--has-submenu[data-csis-products-menu-entry='csis-climate-product']::after {
 	content: none;
 }
 
@@ -1114,7 +1122,17 @@
 	--csis-accent-border: color-mix(in srgb, var(--color-primary-element, #00679e) 28%, transparent);
 	--csis-danger: var(--color-error, #c62828);
 	padding: 24px;
-	font-family: system-ui, -apple-system, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+	font-family:
+		system-ui,
+		-apple-system,
+		'Segoe UI',
+		Roboto,
+		Oxygen-Sans,
+		Cantarell,
+		Ubuntu,
+		'Helvetica Neue',
+		Arial,
+		sans-serif;
 }
 
 .csis-product-form__backdrop {
@@ -1530,7 +1548,10 @@
 	line-height: 1.25;
 	text-align: center;
 	cursor: pointer;
-	transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+	transition:
+		border-color 120ms ease,
+		background 120ms ease,
+		color 120ms ease;
 }
 
 .csis-product-form__segment input:checked + span {
@@ -1780,8 +1801,8 @@
 	}
 
 	.csis-product-form__taglist-entry,
-.csis-product-form__driverlist-entry,
-.csis-product-form__dailyentry-grid {
+	.csis-product-form__driverlist-entry,
+	.csis-product-form__dailyentry-grid {
 		grid-template-columns: minmax(0, 1fr);
 	}
 

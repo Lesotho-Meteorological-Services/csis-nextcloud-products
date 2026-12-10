@@ -1,4 +1,4 @@
-(function() {
+;(function () {
 	'use strict'
 
 	const loginPath = window.location.pathname.replace(/\/$/, '')
@@ -6,7 +6,7 @@
 		return
 	}
 
-	const removeOidcLoginButton = function() {
+	const removeOidcLoginButton = function () {
 		const container = document.getElementById('alternative-logins')
 		if (!container) {
 			return false
@@ -24,18 +24,18 @@
 		return oidcLinks.length > 0
 	}
 
-	const start = function() {
+	const start = function () {
 		if (removeOidcLoginButton()) {
 			return
 		}
 
-		const observer = new MutationObserver(function() {
+		const observer = new MutationObserver(function () {
 			if (removeOidcLoginButton()) {
 				observer.disconnect()
 			}
 		})
 		observer.observe(document.body, { childList: true, subtree: true })
-		window.setTimeout(function() {
+		window.setTimeout(function () {
 			observer.disconnect()
 		}, 10000)
 	}
